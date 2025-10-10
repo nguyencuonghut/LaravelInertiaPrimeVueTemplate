@@ -38,8 +38,13 @@ class HandleInertiaRequests extends Middleware
     {
         return array_merge(parent::share($request), [
             'flash' => [
+                // Legacy format (for backward compatibility)
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),
+
+                // Modern message + type format
+                'message' => $request->session()->get('message'),
+                'type' => $request->session()->get('type'),
             ],
             'auth' => Auth::user() ? [
                 'user' => [

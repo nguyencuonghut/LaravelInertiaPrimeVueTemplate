@@ -97,7 +97,10 @@ class PasswordResetController extends Controller
             ]);
         }
 
-        return back();
+        return back()->with([
+            'message' => 'auth.passwordResetSent',
+            'type' => 'success'
+        ]);
     }
 
     /**

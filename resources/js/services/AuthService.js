@@ -27,21 +27,19 @@ export class AuthService {
                 if (onFinish) onFinish();
             },
             onError: (errors) => {
-                // Handle validation errors with i18n
-                if (errors.email) {
-                    ToastService.error(t(errors.email)); // Translate error key
-                } else if (errors.password) {
-                    ToastService.error(t(errors.password)); // Translate error key
-                } else if (errors.message) {
-                    ToastService.error(t(errors.message)); // Translate error key
-                } else {
-                    ToastService.error(t('auth.loginError'));
+                // Chỉ hiển thị toast cho general errors, không cho field validation errors
+                if (errors.message) {
+                    ToastService.error(t(errors.message)); // General error message
+                } else if (Object.keys(errors).length === 0) {
+                    ToastService.error(t('auth.loginError')); // Fallback error
                 }
+                // Field validation errors (email, password) sẽ được hiển thị dưới form
+                // Không hiển thị toast để tránh duplicate
 
                 if (onError) onError(errors);
             },
             onSuccess: (page) => {
-                ToastService.success(t('auth.loginSuccess'));
+                // Success message sẽ được hiển thị qua flash message
                 if (onSuccess) onSuccess(page);
             }
         });
@@ -51,12 +49,8 @@ export class AuthService {
      * Handle user logout
      */
     static logout() {
-        const { t } = useI18n();
-
         router.post('/logout', {}, {
-            onSuccess: () => {
-                ToastService.success(t('auth.logoutSuccess'));
-            }
+            // Success message sẽ được hiển thị qua flash message
         });
     }
 
@@ -77,16 +71,19 @@ export class AuthService {
                 if (onFinish) onFinish();
             },
             onError: (errors) => {
-                if (errors.email) {
-                    ToastService.error(t(errors.email)); // Translate error key
-                } else {
+                // Chỉ hiển thị toast cho general errors, không cho field validation errors
+                if (errors.message) {
+                    ToastService.error(t(errors.message));
+                } else if (Object.keys(errors).length === 0) {
                     ToastService.error(t('common.error'));
                 }
+                // Field validation errors (email) sẽ được hiển thị dưới form
 
                 if (onError) onError(errors);
             },
             onSuccess: () => {
-                ToastService.success(t('auth.passwordResetSent'));
+                // Success message sẽ được hiển thị qua flash message từ backend
+                // Không cần hiển thị toast ở đây để tránh duplicate
                 if (onSuccess) onSuccess();
             }
         });
@@ -113,15 +110,13 @@ export class AuthService {
                 if (onFinish) onFinish();
             },
             onError: (errors) => {
-                if (errors.email) {
-                    ToastService.error(t(errors.email)); // Translate error key
-                } else if (errors.password) {
-                    ToastService.error(t(errors.password)); // Translate error key
-                } else if (errors.token) {
-                    ToastService.error(t(errors.token)); // Translate error key
-                } else {
+                // Chỉ hiển thị toast cho general errors, không cho field validation errors
+                if (errors.message) {
+                    ToastService.error(t(errors.message));
+                } else if (Object.keys(errors).length === 0) {
                     ToastService.error(t('auth.resetPasswordError'));
                 }
+                // Field validation errors (email, password, token) sẽ được hiển thị dưới form
 
                 if (onError) onError(errors);
             },
