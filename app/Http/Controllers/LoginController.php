@@ -7,13 +7,24 @@ use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
 {
-    public function showLoginForm()
+    public function showLoginForm(Request $request)
     {
+        // Set locale from session
+        $locale = $request->session()->get('locale', config('app.locale', 'vi'));
+        app()->setLocale($locale);
+
         return inertia('Auth/Login');
     }
 
     public function login(Request $request)
     {
+        // Set locale if provided in request or from session
+        $locale = $request->input('locale') ?: $request->session()->get('locale', config('app.locale', 'vi'));
+        if (in_array($locale, ['vi', 'en'])) {
+            $request->session()->put('locale', $locale);
+            app()->setLocale($locale);
+        }
+
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
@@ -23,7 +34,7 @@ class LoginController extends Controller
             'password.required' => __('validation.passwordRequired'),
         ]);
 
-        // Set locale if provided
+        // Set locale if provided (legacy logic - can be removed now)
         if ($request->has('locale') && in_array($request->locale, ['vi', 'en'])) {
             $request->session()->put('locale', $request->locale);
             app()->setLocale($request->locale);

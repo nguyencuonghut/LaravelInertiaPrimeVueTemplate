@@ -10,16 +10,22 @@ use Illuminate\Support\Str;
 use App\Models\User;
 use App\Notifications\PasswordResetNotification;
 use App\Notifications\PasswordResetSuccessNotification;
+use App\Traits\HasValidationKeys;
 use Carbon\Carbon;
 use Illuminate\Validation\Rules\Password;
 
 class PasswordResetController extends Controller
 {
+    use HasValidationKeys;
     /**
      * Show forgot password form
      */
-    public function showForgotPasswordForm()
+    public function showForgotPasswordForm(Request $request)
     {
+        // Set locale from session
+        $locale = $request->session()->get('locale', config('app.locale', 'vi'));
+        app()->setLocale($locale);
+
         return inertia('Auth/ForgotPassword');
     }
 
@@ -28,13 +34,21 @@ class PasswordResetController extends Controller
      */
     public function forgotPassword(Request $request)
     {
+        // Validate basic format first
         $request->validate([
-            'email' => ['required', 'email', 'exists:users,email'],
+            'email' => ['required', 'email'],
         ], [
-            'email.required' => __('validation.emailRequired'),
-            'email.email' => __('validation.email'),
-            'email.exists' => __('validation.emailNotExists'),
+            'email.required' => 'validation.emailRequired',
+            'email.email' => 'validation.email',
         ]);
+
+        // Check if email exists manually and return custom error key
+        $user = User::where('email', $request->email)->first();
+        if (!$user) {
+            return back()->withErrors([
+                'email' => 'validation.emailNotExists'
+            ]);
+        }
 
         $email = $request->email;
 
@@ -46,8 +60,8 @@ class PasswordResetController extends Controller
 
         if ($recentRequest) {
             return back()->withErrors([
-                'email' => __('validation.resetTokenCooldown', ['minutes' => 5])
-            ])->with('error', __('auth.resetTokenCooldown'));
+                'email' => 'validation.resetTokenCooldown'
+            ]);
         }
 
         // Delete old tokens for this email
@@ -66,9 +80,6 @@ class PasswordResetController extends Controller
         // Generate reset URL
         $resetUrl = url("/reset-password?token={$token}&email=" . urlencode($email));
 
-        // Get user for email
-        $user = User::where('email', $email)->first();
-
         // Get user's preferred locale (you might want to add this to users table)
         // For now, we'll use session locale or app default
         $locale = session('locale', config('app.locale', 'vi'));
@@ -86,11 +97,11 @@ class PasswordResetController extends Controller
             DB::table('password_reset_tokens')->where('email', $email)->delete();
 
             return back()->withErrors([
-                'email' => __('validation.emailSendFailed')
-            ])->with('error', __('auth.emailSendFailed'));
+                'email' => 'validation.emailSendFailed'
+            ]);
         }
 
-        return back()->with('success', __('auth.passwordResetSent'));
+        return back();
     }
 
     /**
@@ -98,11 +109,15 @@ class PasswordResetController extends Controller
      */
     public function showResetPasswordForm(Request $request)
     {
+        // Set locale from session
+        $locale = $request->session()->get('locale', config('app.locale', 'vi'));
+        app()->setLocale($locale);
+
         $token = $request->get('token');
         $email = $request->get('email');
 
         if (!$token || !$email) {
-            return redirect('/login')->with('error', __('validation.invalidResetLink'));
+            return redirect('/login')->with('error', 'validation.invalidResetLink');
         }
 
         return inertia('Auth/ResetPassword', [
@@ -116,22 +131,22 @@ class PasswordResetController extends Controller
      */
     public function resetPassword(Request $request)
     {
+        // Validate with error keys instead of translated messages
         $request->validate([
             'token' => ['required'],
-            'email' => ['required', 'email', 'exists:users,email'],
+            'email' => ['required', 'email'],
             'password' => ['required', 'confirmed', Password::min(8)
                 ->letters()
                 ->mixedCase()
                 ->numbers()
                 ->symbols()],
         ], [
-            'token.required' => __('validation.tokenRequired'),
-            'email.required' => __('validation.emailRequired'),
-            'email.email' => __('validation.email'),
-            'email.exists' => __('validation.emailNotExists'),
-            'password.required' => __('validation.passwordRequired'),
-            'password.confirmed' => __('validation.passwordConfirmed'),
-            'password.min' => __('validation.passwordMin'),
+            'token.required' => 'validation.tokenRequired',
+            'email.required' => 'validation.emailRequired',
+            'email.email' => 'validation.email',
+            'password.required' => 'validation.passwordRequired',
+            'password.confirmed' => 'validation.passwordConfirmed',
+            'password.min' => 'validation.passwordMin',
         ]);
 
         // Find the password reset token
@@ -141,23 +156,23 @@ class PasswordResetController extends Controller
 
         if (!$passwordReset) {
             return back()->withErrors([
-                'email' => __('validation.invalidResetToken')
-            ])->with('error', __('auth.invalidResetToken'));
+                'email' => 'validation.invalidResetToken'
+            ]);
         }
 
         // Check if token is valid (not expired - 60 minutes)
         if (Carbon::parse($passwordReset->created_at)->addMinutes(60)->isPast()) {
             DB::table('password_reset_tokens')->where('email', $request->email)->delete();
             return back()->withErrors([
-                'token' => __('validation.expiredResetToken')
-            ])->with('error', __('auth.expiredResetToken'));
+                'token' => 'validation.expiredResetToken'
+            ]);
         }
 
         // Verify token
         if (!Hash::check($request->token, $passwordReset->token)) {
             return back()->withErrors([
-                'token' => __('validation.invalidResetToken')
-            ])->with('error', __('auth.invalidResetToken'));
+                'token' => 'validation.invalidResetToken'
+            ]);
         }
 
         // Update user password
@@ -180,6 +195,6 @@ class PasswordResetController extends Controller
             // Continue anyway since the password was reset successfully
         }
 
-        return redirect('/login')->with('success', __('auth.passwordResetSuccess'));
+        return redirect('/login');
     }
 }

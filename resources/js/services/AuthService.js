@@ -76,7 +76,7 @@ export class AuthService {
             },
             onError: (errors) => {
                 if (errors.email) {
-                    ToastService.error(errors.email);
+                    ToastService.error(t(errors.email)); // Translate error key
                 } else {
                     ToastService.error(t('common.error'));
                 }
@@ -112,11 +112,11 @@ export class AuthService {
             },
             onError: (errors) => {
                 if (errors.email) {
-                    ToastService.error(errors.email);
+                    ToastService.error(t(errors.email)); // Translate error key
                 } else if (errors.password) {
-                    ToastService.error(errors.password);
+                    ToastService.error(t(errors.password)); // Translate error key
                 } else if (errors.token) {
-                    ToastService.error(errors.token);
+                    ToastService.error(t(errors.token)); // Translate error key
                 } else {
                     ToastService.error(t('auth.resetPasswordError'));
                 }

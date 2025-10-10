@@ -151,7 +151,7 @@ const goToLogin = () => {
                                 :disabled="true"
                                 required
                             />
-                            <small v-if="hasError('email')" class="p-error block mt-1">{{ getError('email') }}</small>
+                            <small v-if="hasError('email')" class="p-error block mt-1">{{ t(getError('email')) }}</small>
                         </div>
 
                         <div class="mb-4">
@@ -168,7 +168,7 @@ const goToLogin = () => {
                                 :disabled="processing"
                                 required
                             />
-                            <small v-if="hasError('password')" class="p-error block mt-1">{{ getError('password') }}</small>
+                            <small v-if="hasError('password')" class="p-error block mt-1">{{ t(getError('password')) }}</small>
                             <small v-if="password" :class="passwordStrength.color" class="block mt-1">{{ passwordStrength.message }}</small>
                         </div>
 
@@ -186,7 +186,7 @@ const goToLogin = () => {
                                 :disabled="processing"
                                 required
                             />
-                            <small v-if="hasError('password_confirmation')" class="p-error block mt-1">{{ getError('password_confirmation') }}</small>
+                            <small v-if="hasError('password_confirmation')" class="p-error block mt-1">{{ t(getError('password_confirmation')) }}</small>
                             <small v-if="passwordConfirmation && !passwordsMatch" class="p-error block mt-1">{{ t('auth.passwordsDoNotMatch') }}</small>
                         </div>
 

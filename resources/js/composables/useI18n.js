@@ -102,6 +102,7 @@ const messages = {
       expiredResetToken: 'Token đặt lại mật khẩu đã hết hạn.',
       passwordConfirmed: 'Xác nhận mật khẩu không khớp.',
       passwordMin: 'Mật khẩu phải có ít nhất 8 ký tự và bao gồm chữ hoa, chữ thường, số và ký tự đặc biệt.',
+      emailSendFailed: 'Không thể gửi email. Vui lòng thử lại sau.',
     }
   },
   en: {
@@ -201,6 +202,7 @@ const messages = {
       expiredResetToken: 'Password reset token has expired.',
       passwordConfirmed: 'Password confirmation does not match.',
       passwordMin: 'Password must be at least 8 characters and include uppercase, lowercase, numbers and special characters.',
+      emailSendFailed: 'Failed to send email. Please try again later.',
     }
   }
 };

@@ -110,7 +110,7 @@ const goToForgotPassword = () => {
                                 :disabled="processing"
                                 required
                             />
-                            <small v-if="hasError('email')" class="p-error block mt-1">{{ getError('email') }}</small>
+                            <small v-if="hasError('email')" class="p-error block mt-1">{{ t(getError('email')) }}</small>
                         </div>
 
                         <div class="mb-4">
@@ -127,7 +127,7 @@ const goToForgotPassword = () => {
                                 :disabled="processing"
                                 required
                             />
-                            <small v-if="hasError('password')" class="p-error block mt-1">{{ getError('password') }}</small>
+                            <small v-if="hasError('password')" class="p-error block mt-1">{{ t(getError('password')) }}</small>
                         </div>
 
                         <div class="flex items-center justify-between mt-2 mb-8 gap-8">

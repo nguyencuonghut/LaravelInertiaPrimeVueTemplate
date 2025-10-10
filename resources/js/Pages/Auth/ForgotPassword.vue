@@ -99,7 +99,7 @@ const goToLogin = () => {
                                 :disabled="processing"
                                 required
                             />
-                            <small v-if="hasError('email')" class="p-error block mt-1">{{ getError('email') }}</small>
+                            <small v-if="hasError('email')" class="p-error block mt-1">{{ t(getError('email')) }}</small>
                         </div>
 
                         <div class="flex flex-col gap-4">
