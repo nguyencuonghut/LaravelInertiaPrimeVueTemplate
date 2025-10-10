@@ -1,0 +1,185 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use App\Models\User;
+use App\Notifications\PasswordResetNotification;
+use App\Notifications\PasswordResetSuccessNotification;
+use Carbon\Carbon;
+use Illuminate\Validation\Rules\Password;
+
+class PasswordResetController extends Controller
+{
+    /**
+     * Show forgot password form
+     */
+    public function showForgotPasswordForm()
+    {
+        return inertia('Auth/ForgotPassword');
+    }
+
+    /**
+     * Handle forgot password request
+     */
+    public function forgotPassword(Request $request)
+    {
+        $request->validate([
+            'email' => ['required', 'email', 'exists:users,email'],
+        ], [
+            'email.required' => __('validation.emailRequired'),
+            'email.email' => __('validation.email'),
+            'email.exists' => __('validation.emailNotExists'),
+        ]);
+
+        $email = $request->email;
+
+        // Check if there's a recent reset request (within 5 minutes)
+        $recentRequest = DB::table('password_reset_tokens')
+            ->where('email', $email)
+            ->where('created_at', '>', Carbon::now()->subMinutes(5))
+            ->first();
+
+        if ($recentRequest) {
+            return back()->withErrors([
+                'email' => __('validation.resetTokenCooldown', ['minutes' => 5])
+            ])->with('error', __('auth.resetTokenCooldown'));
+        }
+
+        // Delete old tokens for this email
+        DB::table('password_reset_tokens')->where('email', $email)->delete();
+
+        // Generate new token
+        $token = Str::random(64);
+
+        // Store token in database
+        DB::table('password_reset_tokens')->insert([
+            'email' => $email,
+            'token' => Hash::make($token),
+            'created_at' => Carbon::now()
+        ]);
+
+        // Generate reset URL
+        $resetUrl = url("/reset-password?token={$token}&email=" . urlencode($email));
+
+        // Get user for email
+        $user = User::where('email', $email)->first();
+
+        // Get user's preferred locale (you might want to add this to users table)
+        // For now, we'll use session locale or app default
+        $locale = session('locale', config('app.locale', 'vi'));
+
+        try {
+            // Send notification using Notification
+            $user->notify(new PasswordResetNotification($resetUrl, $locale));
+
+            Log::info("Password reset notification sent successfully to: {$email}");
+
+        } catch (\Exception $e) {
+            Log::error("Failed to send password reset notification to {$email}: " . $e->getMessage());
+
+            // Delete the token if notification sending failed
+            DB::table('password_reset_tokens')->where('email', $email)->delete();
+
+            return back()->withErrors([
+                'email' => __('validation.emailSendFailed')
+            ])->with('error', __('auth.emailSendFailed'));
+        }
+
+        return back()->with('success', __('auth.passwordResetSent'));
+    }
+
+    /**
+     * Show reset password form
+     */
+    public function showResetPasswordForm(Request $request)
+    {
+        $token = $request->get('token');
+        $email = $request->get('email');
+
+        if (!$token || !$email) {
+            return redirect('/login')->with('error', __('validation.invalidResetLink'));
+        }
+
+        return inertia('Auth/ResetPassword', [
+            'token' => $token,
+            'email' => $email
+        ]);
+    }
+
+    /**
+     * Handle password reset
+     */
+    public function resetPassword(Request $request)
+    {
+        $request->validate([
+            'token' => ['required'],
+            'email' => ['required', 'email', 'exists:users,email'],
+            'password' => ['required', 'confirmed', Password::min(8)
+                ->letters()
+                ->mixedCase()
+                ->numbers()
+                ->symbols()],
+        ], [
+            'token.required' => __('validation.tokenRequired'),
+            'email.required' => __('validation.emailRequired'),
+            'email.email' => __('validation.email'),
+            'email.exists' => __('validation.emailNotExists'),
+            'password.required' => __('validation.passwordRequired'),
+            'password.confirmed' => __('validation.passwordConfirmed'),
+            'password.min' => __('validation.passwordMin'),
+        ]);
+
+        // Find the password reset token
+        $passwordReset = DB::table('password_reset_tokens')
+            ->where('email', $request->email)
+            ->first();
+
+        if (!$passwordReset) {
+            return back()->withErrors([
+                'email' => __('validation.invalidResetToken')
+            ])->with('error', __('auth.invalidResetToken'));
+        }
+
+        // Check if token is valid (not expired - 60 minutes)
+        if (Carbon::parse($passwordReset->created_at)->addMinutes(60)->isPast()) {
+            DB::table('password_reset_tokens')->where('email', $request->email)->delete();
+            return back()->withErrors([
+                'token' => __('validation.expiredResetToken')
+            ])->with('error', __('auth.expiredResetToken'));
+        }
+
+        // Verify token
+        if (!Hash::check($request->token, $passwordReset->token)) {
+            return back()->withErrors([
+                'token' => __('validation.invalidResetToken')
+            ])->with('error', __('auth.invalidResetToken'));
+        }
+
+        // Update user password
+        $user = User::where('email', $request->email)->first();
+        $user->password = Hash::make($request->password);
+        $user->save();
+
+        // Delete the reset token
+        DB::table('password_reset_tokens')->where('email', $request->email)->delete();
+
+        // Get user's preferred locale
+        $locale = session('locale', config('app.locale', 'vi'));
+
+        // Send success notification
+        try {
+            $user->notify(new PasswordResetSuccessNotification($locale));
+            Log::info("Password reset success notification sent to: {$user->email}");
+        } catch (\Exception $e) {
+            Log::error("Failed to send password reset success notification to {$user->email}: " . $e->getMessage());
+            // Continue anyway since the password was reset successfully
+        }
+
+        return redirect('/login')->with('success', __('auth.passwordResetSuccess'));
+    }
+}

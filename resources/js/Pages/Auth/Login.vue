@@ -58,6 +58,11 @@ const handleLogin = () => {
         }
     });
 };
+
+// Handle forgot password navigation
+const goToForgotPassword = () => {
+    window.location.href = '/forgot-password';
+};
 </script>
 
 <template>
@@ -130,7 +135,10 @@ const handleLogin = () => {
                                 <Checkbox v-model="checked" id="rememberme1" binary class="mr-2" :disabled="processing"></Checkbox>
                                 <label for="rememberme1">{{ t('auth.rememberMe') }}</label>
                             </div>
-                            <span class="font-medium no-underline ml-2 text-right cursor-pointer text-primary hover:underline">
+                            <span
+                                @click="goToForgotPassword"
+                                class="font-medium no-underline ml-2 text-right cursor-pointer text-primary hover:underline"
+                            >
                                 {{ t('auth.forgotPassword') }}
                             </span>
                         </div>

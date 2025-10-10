@@ -89,4 +89,48 @@ export class AuthService {
             }
         });
     }
+
+    /**
+     * Handle password reset
+     * @param {Object} data - Reset password data
+     * @param {string} data.token - Reset token
+     * @param {string} data.email - User email
+     * @param {string} data.password - New password
+     * @param {string} data.password_confirmation - Password confirmation
+     * @param {Object} options - Additional options
+     */
+    static resetPassword(data, options = {}) {
+        const { onStart, onFinish, onError, onSuccess } = options;
+        const { t } = useI18n();
+
+        router.post('/reset-password', data, {
+            onStart: () => {
+                if (onStart) onStart();
+            },
+            onFinish: () => {
+                if (onFinish) onFinish();
+            },
+            onError: (errors) => {
+                if (errors.email) {
+                    ToastService.error(errors.email);
+                } else if (errors.password) {
+                    ToastService.error(errors.password);
+                } else if (errors.token) {
+                    ToastService.error(errors.token);
+                } else {
+                    ToastService.error(t('auth.resetPasswordError'));
+                }
+
+                if (onError) onError(errors);
+            },
+            onSuccess: () => {
+                ToastService.success(t('auth.passwordResetSuccess'));
+                // Redirect to login after successful reset
+                setTimeout(() => {
+                    window.location.href = '/login';
+                }, 2000);
+                if (onSuccess) onSuccess();
+            }
+        });
+    }
 }
