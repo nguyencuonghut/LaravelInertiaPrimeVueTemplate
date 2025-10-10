@@ -11,8 +11,9 @@ use App\Models\User;
 use App\Notifications\PasswordResetNotification;
 use App\Notifications\PasswordResetSuccessNotification;
 use App\Traits\HasValidationKeys;
+use App\Http\Requests\ForgotPasswordRequest;
+use App\Http\Requests\ResetPasswordRequest;
 use Carbon\Carbon;
-use Illuminate\Validation\Rules\Password;
 
 class PasswordResetController extends Controller
 {
@@ -32,16 +33,8 @@ class PasswordResetController extends Controller
     /**
      * Handle forgot password request
      */
-    public function forgotPassword(Request $request)
+    public function forgotPassword(ForgotPasswordRequest $request)
     {
-        // Validate basic format first
-        $request->validate([
-            'email' => ['required', 'email'],
-        ], [
-            'email.required' => 'validation.emailRequired',
-            'email.email' => 'validation.email',
-        ]);
-
         // Check if email exists manually and return custom error key
         $user = User::where('email', $request->email)->first();
         if (!$user) {
@@ -124,26 +117,8 @@ class PasswordResetController extends Controller
     /**
      * Handle password reset
      */
-    public function resetPassword(Request $request)
+    public function resetPassword(ResetPasswordRequest $request)
     {
-        // Validate with error keys instead of translated messages
-        $request->validate([
-            'token' => ['required'],
-            'email' => ['required', 'email'],
-            'password' => ['required', 'confirmed', Password::min(8)
-                ->letters()
-                ->mixedCase()
-                ->numbers()
-                ->symbols()],
-        ], [
-            'token.required' => 'validation.tokenRequired',
-            'email.required' => 'validation.emailRequired',
-            'email.email' => 'validation.email',
-            'password.required' => 'validation.passwordRequired',
-            'password.confirmed' => 'validation.passwordConfirmed',
-            'password.min' => 'validation.passwordMin',
-        ]);
-
         // Find the password reset token
         $passwordReset = DB::table('password_reset_tokens')
             ->where('email', $request->email)
