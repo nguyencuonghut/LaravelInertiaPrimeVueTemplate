@@ -1,18 +1,65 @@
 <script setup>
 import FloatingConfigurator from '../../SakaiVue/components/FloatingConfigurator.vue';
 import { useI18n } from '../../composables/useI18n';
-import { ref } from 'vue';
+import { useFlashMessages } from '../../composables/useFlashMessages';
+import { useFormValidation } from '../../composables/useFormValidation';
+import { AuthService, ToastService } from '../../services';
+import { ref, onMounted, watch } from 'vue';
+import { useToast } from 'primevue/usetoast';
+import { usePage } from '@inertiajs/vue3';
 
 defineOptions({ layout: null })
 
 const { t } = useI18n();
+const page = usePage();
+const toast = useToast();
+const { handleFlashMessages } = useFlashMessages();
+const { errors, hasError, getError, processing, setProcessing } = useFormValidation();
+
+// Form data
 const email = ref('');
 const password = ref('');
 const checked = ref(false);
+
+// Initialize toast service
+onMounted(() => {
+    ToastService.init(toast);
+    handleFlashMessages();
+});
+
+// Watch for flash messages changes
+watch(() => [errors.value], () => {
+    handleFlashMessages();
+}, { deep: true });
+
+// Handle login form submission
+const handleLogin = () => {
+    if (processing.value) return;
+
+    const credentials = {
+        email: email.value,
+        password: password.value,
+        remember: checked.value
+    };
+
+    AuthService.login(credentials, {
+        onStart: () => setProcessing(true),
+        onFinish: () => setProcessing(false),
+        onError: (errors) => {
+            // Additional error handling if needed
+            console.error('Login errors:', errors);
+        },
+        onSuccess: () => {
+            // Additional success handling if needed
+            console.log('Login successful');
+        }
+    });
+};
 </script>
 
 <template>
     <FloatingConfigurator />
+    <Toast />
     <div class="bg-surface-50 dark:bg-surface-950 flex items-center justify-center min-h-screen min-w-[100vw] overflow-hidden">
         <div class="flex flex-col items-center justify-center">
             <div style="border-radius: 56px; padding: 0.3rem; background: linear-gradient(180deg, var(--primary-color) 10%, rgba(33, 150, 243, 0) 30%)">
@@ -39,22 +86,57 @@ const checked = ref(false);
                         <span class="text-muted-color font-medium">{{ t('auth.signInToContinue') }}</span>
                     </div>
 
-                    <div>
-                        <label for="email1" class="block text-surface-900 dark:text-surface-0 text-xl font-medium mb-2">{{ t('auth.email') }}</label>
-                        <InputText id="email1" type="text" :placeholder="t('auth.emailPlaceholder')" class="w-full md:w-[30rem] mb-8" v-model="email" />
+                    <form @submit.prevent="handleLogin">
+                        <div class="mb-4">
+                            <label for="email1" class="block text-surface-900 dark:text-surface-0 text-xl font-medium mb-2">{{ t('auth.email') }}</label>
+                            <InputText
+                                id="email1"
+                                type="email"
+                                :placeholder="t('auth.emailPlaceholder')"
+                                class="w-full md:w-[30rem]"
+                                :class="{ 'p-invalid': hasError('email') }"
+                                v-model="email"
+                                :disabled="processing"
+                                required
+                            />
+                            <small v-if="hasError('email')" class="p-error block mt-1">{{ getError('email') }}</small>
+                        </div>
 
-                        <label for="password1" class="block text-surface-900 dark:text-surface-0 font-medium text-xl mb-2">{{ t('auth.password') }}</label>
-                        <Password id="password1" v-model="password" :placeholder="t('auth.passwordPlaceholder')" :toggleMask="true" class="mb-4" fluid :feedback="false"></Password>
+                        <div class="mb-4">
+                            <label for="password1" class="block text-surface-900 dark:text-surface-0 font-medium text-xl mb-2">{{ t('auth.password') }}</label>
+                            <Password
+                                id="password1"
+                                v-model="password"
+                                :placeholder="t('auth.passwordPlaceholder')"
+                                :toggleMask="true"
+                                :class="{ 'p-invalid': hasError('password') }"
+                                class="w-full"
+                                fluid
+                                :feedback="false"
+                                :disabled="processing"
+                                required
+                            />
+                            <small v-if="hasError('password')" class="p-error block mt-1">{{ getError('password') }}</small>
+                        </div>
 
                         <div class="flex items-center justify-between mt-2 mb-8 gap-8">
                             <div class="flex items-center">
-                                <Checkbox v-model="checked" id="rememberme1" binary class="mr-2"></Checkbox>
+                                <Checkbox v-model="checked" id="rememberme1" binary class="mr-2" :disabled="processing"></Checkbox>
                                 <label for="rememberme1">{{ t('auth.rememberMe') }}</label>
                             </div>
-                            <span class="font-medium no-underline ml-2 text-right cursor-pointer text-primary">{{ t('auth.forgotPassword') }}</span>
+                            <span class="font-medium no-underline ml-2 text-right cursor-pointer text-primary hover:underline">
+                                {{ t('auth.forgotPassword') }}
+                            </span>
                         </div>
-                        <Button :label="t('auth.signIn')" class="w-full" as="router-link" to="/"></Button>
-                    </div>
+
+                        <Button
+                            type="submit"
+                            :label="processing ? 'Đang đăng nhập...' : t('auth.signIn')"
+                            class="w-full"
+                            :loading="processing"
+                            :disabled="processing"
+                        />
+                    </form>
                 </div>
             </div>
         </div>

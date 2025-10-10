@@ -1,12 +1,23 @@
 <script setup>
 import { useLayout } from '@/SakaiVue/layout/composables/layout';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, watch, onMounted } from 'vue';
 import AppFooter from './AppFooter.vue';
 import AppSidebar from './AppSidebar.vue';
 import AppTopbar from './AppTopbar.vue';
 import Toast from 'primevue/toast';
+import { useToast } from 'primevue/usetoast';
+import { ToastService } from '@/services';
+import { useFlashMessages } from '@/composables/useFlashMessages';
 
 const { layoutConfig, layoutState, isSidebarActive } = useLayout();
+const toast = useToast();
+const { handleFlashMessages } = useFlashMessages();
+
+// Initialize toast service for the entire app
+onMounted(() => {
+    ToastService.init(toast);
+    handleFlashMessages();
+});
 
 const outsideClickListener = ref(null);
 

@@ -2,8 +2,19 @@
 import { useLayout } from '@/SakaiVue/layout/composables/layout';
 import AppConfigurator from './AppConfigurator.vue';
 import NavLink from '@/Components/NavLink.vue';
+import { AuthService } from '@/services';
+import { computed } from 'vue'
+import { usePage } from '@inertiajs/vue3'
 
 const { toggleMenu, toggleDarkMode, isDarkTheme } = useLayout();
+
+const page = usePage();
+const user_name = computed(() => page.props.auth.user.name)
+
+// Handle logout
+const handleLogout = () => {
+    AuthService.logout();
+};
 </script>
 
 <template>
@@ -31,7 +42,7 @@ const { toggleMenu, toggleDarkMode, isDarkTheme } = useLayout();
                     </g>
                 </svg>
 
-                <span>SAKAI</span>
+                <span>{{ user_name }}</span>
             </NavLink>
         </div>
 
@@ -72,6 +83,10 @@ const { toggleMenu, toggleDarkMode, isDarkTheme } = useLayout();
                     <button type="button" class="layout-topbar-action">
                         <i class="pi pi-user"></i>
                         <span>Profile</span>
+                    </button>
+                    <button type="button" class="layout-topbar-action" @click="handleLogout">
+                        <i class="pi pi-sign-out"></i>
+                        <span>Đăng xuất</span>
                     </button>
                 </div>
             </div>

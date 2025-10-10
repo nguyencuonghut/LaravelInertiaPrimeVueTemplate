@@ -12,6 +12,8 @@ import ToastService from 'primevue/toastservice';
 import StyleClass from 'primevue/styleclass';
 import i18nPlugin from './plugins/i18n';
 
+import Toast from 'primevue/toast';
+
 import './SakaiVue/assets/styles.scss';
 
 createInertiaApp({
@@ -40,6 +42,7 @@ createInertiaApp({
       .use(ConfirmationService)
       .use(ToastService)
       .directive('styleclass', StyleClass)
+      .component('Toast', Toast)
       .mount(el)
   },
 })
