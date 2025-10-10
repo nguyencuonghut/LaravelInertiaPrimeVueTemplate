@@ -11,6 +11,7 @@ import { usePage } from '@inertiajs/vue3';
 defineOptions({ layout: null })
 
 const { t } = useI18n();
+const { locale } = useI18n();
 const page = usePage();
 const toast = useToast();
 const { handleFlashMessages } = useFlashMessages();
@@ -39,7 +40,8 @@ const handleLogin = () => {
     const credentials = {
         email: email.value,
         password: password.value,
-        remember: checked.value
+        remember: checked.value,
+        locale: locale.value // Truyền locale hiện tại để backend set session
     };
 
     AuthService.login(credentials, {

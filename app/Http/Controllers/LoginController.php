@@ -18,20 +18,26 @@ class LoginController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required'],
         ], [
-            'email.required' => 'Email là bắt buộc.',
-            'email.email' => 'Email không đúng định dạng.',
-            'password.required' => 'Mật khẩu là bắt buộc.',
+            'email.required' => __('validation.emailRequired'),
+            'email.email' => __('validation.email'),
+            'password.required' => __('validation.passwordRequired'),
         ]);
+
+        // Set locale if provided
+        if ($request->has('locale') && in_array($request->locale, ['vi', 'en'])) {
+            $request->session()->put('locale', $request->locale);
+            app()->setLocale($request->locale);
+        }
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
 
-            return redirect()->intended('/')->with('success', 'Đăng nhập thành công!');
+            return redirect()->intended('/')->with('success', __('auth.loginSuccess'));
         }
 
         return back()->withErrors([
-            'email' => 'Thông tin đăng nhập không chính xác.',
-        ])->withInput()->with('error', 'Đăng nhập thất bại! Vui lòng kiểm tra lại thông tin.');
+            'email' => __('validation.invalidCredentials'),
+        ])->withInput()->with('error', __('auth.loginFailed'));
     }
 
     public function logout(Request $request)
@@ -41,6 +47,6 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/login')->with('success', 'Đăng xuất thành công!');
+        return redirect('/login')->with('success', __('auth.logoutSuccess'));
     }
 }

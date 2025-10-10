@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/vue3';
 import { ToastService } from './ToastService';
+import { useI18n } from '../composables/useI18n';
 
 export class AuthService {
     /**
@@ -16,6 +17,7 @@ export class AuthService {
      */
     static login(credentials, options = {}) {
         const { onStart, onFinish, onError, onSuccess } = options;
+        const { t } = useI18n();
 
         router.post('/login', credentials, {
             onStart: () => {
@@ -25,7 +27,7 @@ export class AuthService {
                 if (onFinish) onFinish();
             },
             onError: (errors) => {
-                // Handle validation errors
+                // Handle validation errors with i18n
                 if (errors.email) {
                     ToastService.error(errors.email);
                 } else if (errors.password) {
@@ -33,7 +35,7 @@ export class AuthService {
                 } else if (errors.message) {
                     ToastService.error(errors.message);
                 } else {
-                    ToastService.error('Đăng nhập thất bại. Vui lòng thử lại.');
+                    ToastService.error(t('auth.loginError'));
                 }
 
                 if (onError) onError(errors);
@@ -63,6 +65,7 @@ export class AuthService {
      */
     static forgotPassword(email, options = {}) {
         const { onStart, onFinish, onError, onSuccess } = options;
+        const { t } = useI18n();
 
         router.post('/forgot-password', { email }, {
             onStart: () => {
@@ -75,13 +78,13 @@ export class AuthService {
                 if (errors.email) {
                     ToastService.error(errors.email);
                 } else {
-                    ToastService.error('Có lỗi xảy ra. Vui lòng thử lại.');
+                    ToastService.error(t('common.error'));
                 }
 
                 if (onError) onError(errors);
             },
             onSuccess: () => {
-                ToastService.success('Đã gửi link đặt lại mật khẩu đến email của bạn!');
+                ToastService.success(t('auth.passwordResetSent'));
                 if (onSuccess) onSuccess();
             }
         });

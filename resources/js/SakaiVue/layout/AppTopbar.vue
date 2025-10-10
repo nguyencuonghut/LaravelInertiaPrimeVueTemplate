@@ -2,11 +2,14 @@
 import { useLayout } from '@/SakaiVue/layout/composables/layout';
 import AppConfigurator from './AppConfigurator.vue';
 import NavLink from '@/Components/NavLink.vue';
+import LanguageSwitcher from '@/Components/LanguageSwitcher.vue';
 import { AuthService } from '@/services';
+import { useI18n } from '@/composables/useI18n';
 import { computed } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 
 const { toggleMenu, toggleDarkMode, isDarkTheme } = useLayout();
+const { t } = useI18n();
 
 const page = usePage();
 const user_name = computed(() => page.props.auth.user.name)
@@ -48,6 +51,9 @@ const handleLogout = () => {
 
         <div class="layout-topbar-actions">
             <div class="layout-config-menu">
+                <!-- Language Switcher -->
+                <LanguageSwitcher />
+
                 <button type="button" class="layout-topbar-action" @click="toggleDarkMode">
                     <i :class="['pi', { 'pi-moon': isDarkTheme, 'pi-sun': !isDarkTheme }]"></i>
                 </button>
@@ -74,19 +80,19 @@ const handleLogout = () => {
                 <div class="layout-topbar-menu-content">
                     <button type="button" class="layout-topbar-action">
                         <i class="pi pi-calendar"></i>
-                        <span>Calendar</span>
+                        <span>{{ t('nav.calendar') }}</span>
                     </button>
                     <button type="button" class="layout-topbar-action">
                         <i class="pi pi-inbox"></i>
-                        <span>Messages</span>
+                        <span>{{ t('nav.messages') }}</span>
                     </button>
                     <button type="button" class="layout-topbar-action">
                         <i class="pi pi-user"></i>
-                        <span>Profile</span>
+                        <span>{{ t('nav.profile') }}</span>
                     </button>
                     <button type="button" class="layout-topbar-action" @click="handleLogout">
                         <i class="pi pi-sign-out"></i>
-                        <span>Đăng xuất</span>
+                        <span>{{ t('auth.logout') }}</span>
                     </button>
                 </div>
             </div>

@@ -1,17 +1,19 @@
 <script setup>
-import { ref } from 'vue';
-
+import { ref, computed } from 'vue';
+import { useI18n } from '@/composables/useI18n';
 import AppMenuItem from './AppMenuItem.vue';
 
-const model = ref([
+const { t } = useI18n();
+
+const model = computed(() => [
     {
-        label: 'Home',
-        items: [{ label: 'Trang chủ', icon: 'pi pi-fw pi-home', to: '/' }]
+        label: t('nav.home'),
+        items: [{ label: t('nav.home'), icon: 'pi pi-fw pi-home', to: '/' }]
     },
     {
-        label: 'Hệ thống',
+        label: t('nav.system'),
         items: [
-            { label: 'Người dùng', icon: 'pi pi-fw pi-users', to: '/uikit/formlayout' },
+            { label: t('nav.users'), icon: 'pi pi-fw pi-users', to: '/uikit/formlayout' },
         ]
     },
 ]);

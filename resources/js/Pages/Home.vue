@@ -1,6 +1,6 @@
 <template>
     <Head>
-        <title>Trang chủ</title>
+        <title>{{ t('home.title') }}</title>
     </Head>
 
     <div class="min-h-screen bg-gray-100 py-6 flex flex-col justify-center sm:py-12">
@@ -13,13 +13,13 @@
                             🏠
                         </div>
                         <div class="block pl-2 font-semibold text-xl self-start text-gray-700">
-                            <h2 class="leading-relaxed">Trang Chủ</h2>
-                            <p class="text-sm text-gray-500 font-normal leading-relaxed">Chào mừng bạn đến với hệ thống quản lý trung tâm ngoại ngữ!</p>
+                            <h2 class="leading-relaxed">{{ t('home.title') }}</h2>
+                            <p class="text-sm text-gray-500 font-normal leading-relaxed">{{ t('home.subtitle') }}</p>
                         </div>
                     </div>
                     <div class="divide-y divide-gray-200">
                         <div class="py-8 text-base leading-6 space-y-4 text-gray-700 sm:text-lg sm:leading-7">
-                            <p>Bạn đã đăng nhập thành công vào hệ thống.</p>
+                            <p>{{ t('home.welcomeMessage') }}</p>
                             <ul class="list-disc space-y-2">
                                 <li class="flex items-start">
                                     <span class="h-6 flex items-center sm:h-7">
@@ -27,7 +27,7 @@
                                             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
                                         </svg>
                                     </span>
-                                    <p class="ml-2">Quản lý học viên</p>
+                                    <p class="ml-2">{{ t('home.features.studentManagement') }}</p>
                                 </li>
                                 <li class="flex items-start">
                                     <span class="h-6 flex items-center sm:h-7">
@@ -35,7 +35,7 @@
                                             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
                                         </svg>
                                     </span>
-                                    <p class="ml-2">Quản lý khóa học</p>
+                                    <p class="ml-2">{{ t('home.features.courseTracking') }}</p>
                                 </li>
                                 <li class="flex items-start">
                                     <span class="h-6 flex items-center sm:h-7">
@@ -43,20 +43,20 @@
                                             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
                                         </svg>
                                     </span>
-                                    <p class="ml-2">Theo dõi tiến độ học tập</p>
+                                    <p class="ml-2">{{ t('home.features.progressMonitoring') }}</p>
                                 </li>
                             </ul>
                         </div>
                         <div class="pt-6 text-base leading-6 font-bold sm:text-lg sm:leading-7">
                             <Button
                                 @click="handleLogout"
-                                label="Đăng xuất"
+                                :label="t('auth.logout')"
                                 severity="secondary"
                                 outlined
                                 class="mr-2"
                             />
                             <Button
-                                label="Bắt đầu sử dụng"
+                                :label="t('home.startUsing')"
                                 severity="primary"
                             />
                         </div>
@@ -71,9 +71,11 @@
 import { Head } from '@inertiajs/vue3';
 import { AuthService } from '../services';
 import { useFlashMessages } from '../composables/useFlashMessages';
+import { useI18n } from '../composables/useI18n';
 import { onMounted } from 'vue';
 
 const { handleFlashMessages } = useFlashMessages();
+const { t } = useI18n();
 
 // Handle flash messages when component mounts
 onMounted(() => {
