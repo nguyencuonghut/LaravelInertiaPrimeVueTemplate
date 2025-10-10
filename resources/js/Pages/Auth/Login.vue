@@ -7,6 +7,7 @@ import { AuthService, ToastService } from '../../services';
 import { ref, onMounted, watch } from 'vue';
 import { useToast } from 'primevue/usetoast';
 import { usePage } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 
 defineOptions({ layout: null })
 
@@ -60,6 +61,9 @@ const handleLogin = () => {
 </script>
 
 <template>
+    <Head>
+        <title>{{ t('auth.signIn') }}</title>
+    </Head>
     <FloatingConfigurator />
     <Toast />
     <div class="bg-surface-50 dark:bg-surface-950 flex items-center justify-center min-h-screen min-w-[100vw] overflow-hidden">
