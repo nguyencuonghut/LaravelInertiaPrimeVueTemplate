@@ -80,13 +80,9 @@ class PasswordResetController extends Controller
         // Generate reset URL
         $resetUrl = url("/reset-password?token={$token}&email=" . urlencode($email));
 
-        // Get user's preferred locale (you might want to add this to users table)
-        // For now, we'll use session locale or app default
-        $locale = session('locale', config('app.locale', 'vi'));
-
         try {
-            // Send notification using Notification
-            $user->notify(new PasswordResetNotification($resetUrl, $locale));
+            // Send notification using Notification (use default locale from config)
+            $user->notify(new PasswordResetNotification($resetUrl, config('app.locale', 'vi')));
 
             Log::info("Password reset notification sent successfully to: {$email}");
 
@@ -109,15 +105,11 @@ class PasswordResetController extends Controller
      */
     public function showResetPasswordForm(Request $request)
     {
-        // Set locale from session
-        $locale = $request->session()->get('locale', config('app.locale', 'vi'));
-        app()->setLocale($locale);
-
         $token = $request->get('token');
         $email = $request->get('email');
 
         if (!$token || !$email) {
-            return redirect('/login')->with('error', 'validation.invalidResetLink');
+            return redirect('/login');
         }
 
         return inertia('Auth/ResetPassword', [
@@ -183,12 +175,9 @@ class PasswordResetController extends Controller
         // Delete the reset token
         DB::table('password_reset_tokens')->where('email', $request->email)->delete();
 
-        // Get user's preferred locale
-        $locale = session('locale', config('app.locale', 'vi'));
-
-        // Send success notification
+        // Send success notification (use default locale from config)
         try {
-            $user->notify(new PasswordResetSuccessNotification($locale));
+            $user->notify(new PasswordResetSuccessNotification(config('app.locale', 'vi')));
             Log::info("Password reset success notification sent to: {$user->email}");
         } catch (\Exception $e) {
             Log::error("Failed to send password reset success notification to {$user->email}: " . $e->getMessage());

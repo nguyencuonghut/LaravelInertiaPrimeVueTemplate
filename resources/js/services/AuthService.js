@@ -29,11 +29,11 @@ export class AuthService {
             onError: (errors) => {
                 // Handle validation errors with i18n
                 if (errors.email) {
-                    ToastService.error(errors.email);
+                    ToastService.error(t(errors.email)); // Translate error key
                 } else if (errors.password) {
-                    ToastService.error(errors.password);
+                    ToastService.error(t(errors.password)); // Translate error key
                 } else if (errors.message) {
-                    ToastService.error(errors.message);
+                    ToastService.error(t(errors.message)); // Translate error key
                 } else {
                     ToastService.error(t('auth.loginError'));
                 }
@@ -41,8 +41,7 @@ export class AuthService {
                 if (onError) onError(errors);
             },
             onSuccess: (page) => {
-                // Flash message sẽ được xử lý bởi useFlashMessages composable
-                // Không cần hiển thị toast ở đây để tránh duplicate
+                ToastService.success(t('auth.loginSuccess'));
                 if (onSuccess) onSuccess(page);
             }
         });
@@ -52,9 +51,12 @@ export class AuthService {
      * Handle user logout
      */
     static logout() {
+        const { t } = useI18n();
+
         router.post('/logout', {}, {
-            // Flash message sẽ được xử lý bởi useFlashMessages composable
-            // Không cần hiển thị toast ở đây để tránh duplicate
+            onSuccess: () => {
+                ToastService.success(t('auth.logoutSuccess'));
+            }
         });
     }
 
