@@ -155,8 +155,8 @@ export function useI18n() {
 
   // Danh sách ngôn ngữ có sẵn
   const availableLocales = [
-    { code: 'vi', name: 'Tiếng Việt', flag: 'VN', icon: 'pi-flag' },
-    { code: 'en', name: 'English', flag: 'EN', icon: 'pi-flag' }
+    { code: 'vi', name: 'Tiếng Việt', flag: '🇻🇳', icon: 'pi-flag' },
+    { code: 'en', name: 'English', flag: '🇺🇸', icon: 'pi-flag' }
   ];
 
   return {

@@ -51,9 +51,6 @@ const handleLogout = () => {
 
         <div class="layout-topbar-actions">
             <div class="layout-config-menu">
-                <!-- Language Switcher -->
-                <LanguageSwitcher />
-
                 <button type="button" class="layout-topbar-action" @click="toggleDarkMode">
                     <i :class="['pi', { 'pi-moon': isDarkTheme, 'pi-sun': !isDarkTheme }]"></i>
                 </button>
@@ -67,6 +64,9 @@ const handleLogout = () => {
                     </button>
                     <AppConfigurator />
                 </div>
+
+                <!-- Language Switcher -->
+                <LanguageSwitcher />
             </div>
 
             <button
