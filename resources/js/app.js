@@ -10,6 +10,7 @@ import AppLayout from './SakaiVue/layout/AppLayout.vue';
 import ConfirmationService from 'primevue/confirmationservice';
 import ToastService from 'primevue/toastservice';
 import StyleClass from 'primevue/styleclass';
+import i18nPlugin from './plugins/i18n';
 
 import './SakaiVue/assets/styles.scss';
 
@@ -26,6 +27,7 @@ createInertiaApp({
   setup({ el, App, props, plugin }) {
     createApp({ render: () => h(App, props) })
       .use(plugin)
+      .use(i18nPlugin)
       .use(PrimeVue, {
             theme: {
                 preset: Aura,
