@@ -3,8 +3,6 @@
         <title>{{ t('users.title') }}</title>
     </Head>
 
-    <Toast />
-
     <div>
         <div class="card">
             <Toolbar class="mb-6">
@@ -150,15 +148,13 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { FilterMatchMode } from '@primevue/core/api';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { UserService } from '@/services';
 import { useI18n } from '@/composables/useI18n';
 import { useFlashMessages } from '@/composables/useFlashMessages';
 import { useFormValidation } from '@/composables/useFormValidation';
-import { ToastService } from '@/services';
-import { useToast } from 'primevue/usetoast';
 
 // Define props
 const props = defineProps({
@@ -172,7 +168,6 @@ const props = defineProps({
 const { t } = useI18n();
 const { handleFlashMessages } = useFlashMessages();
 const { errors, hasError, getError, processing, setProcessing } = useFormValidation();
-const toast = useToast();
 
 // Test useForm cho delete
 const deleteForm = useForm({});
@@ -197,12 +192,6 @@ const filters = ref({
 
 // Computed properties
 const isEditing = computed(() => user.value.id);
-
-// Handle flash messages when component mounts
-onMounted(() => {
-    ToastService.init(toast);
-    handleFlashMessages();
-});
 
 // Watch for props changes to handle flash messages after operations
 const page = usePage();
