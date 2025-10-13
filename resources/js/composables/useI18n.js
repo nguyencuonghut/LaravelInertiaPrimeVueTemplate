@@ -346,6 +346,17 @@ export function useI18n() {
   const setLocale = (locale) => {
     currentLocale.value = locale;
     localStorage.setItem('locale', locale);
+
+    // Clear validation errors khi chuyển ngôn ngữ
+    // Để tránh hiển thị cả validation messages tiếng cũ và mới
+    if (typeof window !== 'undefined' && window.history && window.history.state) {
+      // Clear Inertia errors by updating the page state
+      const currentState = window.history.state;
+      if (currentState && currentState.props && currentState.props.errors) {
+        currentState.props.errors = {};
+        window.history.replaceState(currentState, '', window.location.href);
+      }
+    }
   };
 
   // Lấy text theo key

@@ -16,6 +16,7 @@ return [
     'nameRequired' => 'Tên là bắt buộc',
     'emailRequired' => 'Email là bắt buộc',
     'emailInvalid' => 'Email không đúng định dạng',
+    'emailExists' => 'Email này đã được sử dụng',
     'passwordRequired' => 'Mật khẩu là bắt buộc',
     'passwordMin' => 'Mật khẩu phải có ít nhất 8 ký tự',
     'passwordConfirmRequired' => 'Xác nhận mật khẩu là bắt buộc',

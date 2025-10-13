@@ -49,7 +49,7 @@ class UpdateUserRequest extends FormRequest
             'email.string' => __('validation.string'),
             'email.email' => __('users.emailInvalid'),
             'email.max' => __('validation.max.string'),
-            'email.unique' => __('validation.unique'),
+            'email.unique' => __('users.emailExists'),
         ];
     }
 }

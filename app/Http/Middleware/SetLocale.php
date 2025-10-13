@@ -16,12 +16,15 @@ class SetLocale
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // Get locale from session, query parameter, or default to 'vi'
-        $locale = $request->session()->get('locale',
-            $request->query('locale',
-                config('app.locale', 'vi')
-            )
-        );
+        // Get locale from multiple sources with priority:
+        // 1. Query parameter (highest priority)
+        // 2. Accept-Language header (for AJAX requests)
+        // 3. Session
+        // 4. Default config
+        $locale = $request->query('locale') ?:
+                 $request->header('Accept-Language') ?:
+                 $request->session()->get('locale') ?:
+                 config('app.locale', 'vi');
 
         // Validate locale
         if (in_array($locale, ['vi', 'en'])) {

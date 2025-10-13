@@ -16,6 +16,7 @@ return [
     'nameRequired' => 'Name is required',
     'emailRequired' => 'Email is required',
     'emailInvalid' => 'Invalid email format',
+    'emailExists' => 'This email is already taken',
     'passwordRequired' => 'Password is required',
     'passwordMin' => 'Password must be at least 8 characters',
     'passwordConfirmRequired' => 'Password confirmation is required',
