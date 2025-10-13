@@ -62,9 +62,10 @@ export class UserService {
                 // Field validation errors sẽ được hiển thị dưới form
                 if (onError) onError(errors);
             },
-            onSuccess: () => {
-                ToastService.success(t('users.createSuccess'));
-                if (onSuccess) onSuccess();
+            onSuccess: (page) => {
+                // Success message sẽ được hiển thị qua flash message từ backend
+                // Không cần hiển thị toast ở đây để tránh duplicate
+                if (onSuccess) onSuccess(page);
             }
         });
     }
@@ -96,9 +97,10 @@ export class UserService {
                 // Field validation errors sẽ được hiển thị dưới form
                 if (onError) onError(errors);
             },
-            onSuccess: () => {
-                ToastService.success(t('users.updateSuccess'));
-                if (onSuccess) onSuccess();
+            onSuccess: (page) => {
+                // Success message sẽ được hiển thị qua flash message từ backend
+                // Không cần hiển thị toast ở đây để tránh duplicate
+                if (onSuccess) onSuccess(page);
             }
         });
     }
@@ -127,9 +129,10 @@ export class UserService {
                 }
                 if (onError) onError(errors);
             },
-            onSuccess: () => {
-                ToastService.success(t('users.deleteSuccess'));
-                if (onSuccess) onSuccess();
+            onSuccess: (page) => {
+                // Success message sẽ được hiển thị qua flash message từ backend
+                // Không cần hiển thị toast ở đây để tránh duplicate
+                if (onSuccess) onSuccess(page);
             }
         });
     }
@@ -158,9 +161,10 @@ export class UserService {
                 }
                 if (onError) onError(errors);
             },
-            onSuccess: () => {
-                ToastService.success(t('users.bulkDeleteSuccess'));
-                if (onSuccess) onSuccess();
+            onSuccess: (page) => {
+                // Success message sẽ được hiển thị qua flash message từ backend
+                // Không cần hiển thị toast ở đây để tránh duplicate
+                if (onSuccess) onSuccess(page);
             }
         });
     }

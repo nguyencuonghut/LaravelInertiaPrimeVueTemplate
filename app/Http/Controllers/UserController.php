@@ -41,14 +41,11 @@ class UserController extends Controller
 
         $user = User::create($validated);
 
-        return redirect()->route('users.index')
-            ->with('flash', [
-                'type' => 'success',
-                'message' => __('users.createSuccess')
-            ]);
-    }
-
-    /**
+        return redirect()->route('users.index')->with([
+            'message' => 'users.createSuccess',
+            'type' => 'success'
+        ]);
+    }    /**
      * Display the specified resource.
      */
     public function show(User $user)
@@ -77,25 +74,21 @@ class UserController extends Controller
 
         $user->update($validated);
 
-        return redirect()->route('users.index')
-            ->with('flash', [
-                'type' => 'success',
-                'message' => __('users.updateSuccess')
-            ]);
-    }
-
-    /**
+        return redirect()->route('users.index')->with([
+            'message' => 'users.updateSuccess',
+            'type' => 'success'
+        ]);
+    }    /**
      * Remove the specified resource from storage.
      */
     public function destroy(User $user)
     {
         $user->delete();
 
-        return redirect()->route('users.index')
-            ->with('flash', [
-                'type' => 'success',
-                'message' => __('users.deleteSuccess')
-            ]);
+        return redirect()->route('users.index')->with([
+            'message' => 'users.deleteSuccess',
+            'type' => 'success'
+        ]);
     }
 
     /**
@@ -110,10 +103,9 @@ class UserController extends Controller
 
         User::whereIn('id', $request->ids)->delete();
 
-        return redirect()->route('users.index')
-            ->with('flash', [
-                'type' => 'success',
-                'message' => __('users.bulkDeleteSuccess')
-            ]);
+        return redirect()->route('users.index')->with([
+            'message' => 'users.bulkDeleteSuccess',
+            'type' => 'success'
+        ]);
     }
 }

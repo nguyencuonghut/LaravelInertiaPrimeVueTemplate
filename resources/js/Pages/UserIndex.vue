@@ -3,6 +3,8 @@
         <title>{{ t('users.title') }}</title>
     </Head>
 
+    <Toast />
+
     <div>
         <div class="card">
             <Toolbar class="mb-6">
@@ -69,11 +71,11 @@
                         v-model.trim="user.name"
                         required="true"
                         autofocus
-                        :invalid="submitted && !user.name"
+                        :invalid="submitted && !user.name || hasError('name')"
                         fluid
                     />
                     <small v-if="submitted && !user.name" class="text-red-500">{{ t('users.nameRequired') }}</small>
-                    <small v-if="validationErrors.name && validationErrors.name.length" class="text-red-500">{{ validationErrors.name[0] }}</small>
+                    <small v-if="hasError('name')" class="p-error block mt-1">{{ t(getError('name')) }}</small>
                 </div>
                 <div>
                     <label for="email" class="block font-bold mb-3">{{ t('users.email') }}</label>
@@ -81,11 +83,11 @@
                         id="email"
                         v-model.trim="user.email"
                         required="true"
-                        :invalid="submitted && !user.email"
+                        :invalid="submitted && !user.email || hasError('email')"
                         fluid
                     />
                     <small v-if="submitted && !user.email" class="text-red-500">{{ t('users.emailRequired') }}</small>
-                    <small v-if="validationErrors.email && validationErrors.email.length" class="text-red-500">{{ validationErrors.email[0] }}</small>
+                    <small v-if="hasError('email')" class="p-error block mt-1">{{ t(getError('email')) }}</small>
                 </div>
                 <div v-if="!isEditing">
                     <label for="password" class="block font-bold mb-3">{{ t('users.password') }}</label>
@@ -94,11 +96,11 @@
                         v-model="user.password"
                         type="password"
                         required="true"
-                        :invalid="submitted && !user.password"
+                        :invalid="submitted && !user.password || hasError('password')"
                         fluid
                     />
                     <small v-if="submitted && !user.password" class="text-red-500">{{ t('users.passwordRequired') }}</small>
-                    <small v-if="validationErrors.password && validationErrors.password.length" class="text-red-500">{{ validationErrors.password[0] }}</small>
+                    <small v-if="hasError('password')" class="p-error block mt-1">{{ t(getError('password')) }}</small>
                 </div>
                 <div v-if="!isEditing">
                     <label for="password_confirmation" class="block font-bold mb-3">{{ t('users.confirmPassword') }}</label>
@@ -107,11 +109,11 @@
                         v-model="user.password_confirmation"
                         type="password"
                         required="true"
-                        :invalid="submitted && !user.password_confirmation"
+                        :invalid="submitted && !user.password_confirmation || hasError('password_confirmation')"
                         fluid
                     />
                     <small v-if="submitted && !user.password_confirmation" class="text-red-500">{{ t('users.passwordConfirmRequired') }}</small>
-                    <small v-if="validationErrors.password_confirmation && validationErrors.password_confirmation.length" class="text-red-500">{{ validationErrors.password_confirmation[0] }}</small>
+                    <small v-if="hasError('password_confirmation')" class="p-error block mt-1">{{ t(getError('password_confirmation')) }}</small>
                 </div>
             </div>
 
@@ -148,12 +150,15 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted, computed, watch } from 'vue';
 import { FilterMatchMode } from '@primevue/core/api';
-import { Head } from '@inertiajs/vue3';
+import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { UserService } from '@/services';
 import { useI18n } from '@/composables/useI18n';
 import { useFlashMessages } from '@/composables/useFlashMessages';
+import { useFormValidation } from '@/composables/useFormValidation';
+import { ToastService } from '@/services';
+import { useToast } from 'primevue/usetoast';
 
 // Define props
 const props = defineProps({
@@ -166,6 +171,11 @@ const props = defineProps({
 // Composables
 const { t } = useI18n();
 const { handleFlashMessages } = useFlashMessages();
+const { errors, hasError, getError, processing, setProcessing } = useFormValidation();
+const toast = useToast();
+
+// Test useForm cho delete
+const deleteForm = useForm({});
 
 // Reactive data
 const dt = ref();
@@ -179,7 +189,6 @@ const submitted = ref(false);
 const loading = ref(false);
 const saving = ref(false);
 const deleting = ref(false);
-const validationErrors = ref({});
 
 // Filters for DataTable
 const filters = ref({
@@ -191,8 +200,22 @@ const isEditing = computed(() => user.value.id);
 
 // Handle flash messages when component mounts
 onMounted(() => {
+    ToastService.init(toast);
     handleFlashMessages();
 });
+
+// Watch for props changes to handle flash messages after operations
+const page = usePage();
+watch(() => [page.props.flash, page.props.message], () => {
+    handleFlashMessages();
+}, { deep: true });
+
+// Watch for users props changes and update local usersList
+watch(() => props.users, (newUsers) => {
+    if (Array.isArray(newUsers)) {
+        usersList.value = [...newUsers];
+    }
+}, { immediate: true, deep: true });
 
 // Helper functions
 const formatDate = (dateString) => {
@@ -203,7 +226,7 @@ const formatDate = (dateString) => {
 const resetForm = () => {
     user.value = {};
     submitted.value = false;
-    validationErrors.value = {};
+    // Errors will be automatically cleared when the page re-renders
 };
 
 const resetDialogs = () => {
@@ -264,7 +287,8 @@ const saveUser = () => {
 
     const onError = (errors) => {
         saving.value = false;
-        validationErrors.value = errors;
+        // Validation errors will be handled automatically by useFormValidation
+        // No need to manually handle them here
     };
 
     if (isEditing.value) {
@@ -286,20 +310,24 @@ const confirmDeleteUser = (userData) => {
 };
 
 const deleteUser = () => {
-    deleting.value = true;
-
-    UserService.destroy(user.value.id, {
-        onSuccess: (page) => {
+    deleteForm.delete(`/users/${user.value.id}`, {
+        onStart: () => {
+            deleting.value = true;
+        },
+        onSuccess: () => {
             deleting.value = false;
             deleteUserDialog.value = false;
-            // Update local users list if page data is available
-            if (page && page.props && page.props.users) {
-                usersList.value = [...page.props.users];
-            }
             user.value = {};
         },
         onError: () => {
             deleting.value = false;
+            deleteUserDialog.value = false;
+            user.value = {};
+        },
+        onFinish: () => {
+            deleting.value = false;
+            deleteUserDialog.value = false;
+            user.value = {};
         }
     });
 };
@@ -313,18 +341,27 @@ const deleteSelectedUsers = () => {
 
     const userIds = selectedUsers.value.map(user => user.id);
 
-    UserService.bulkDelete(userIds, {
-        onSuccess: (page) => {
+    // Sử dụng useForm cho consistency
+    const bulkDeleteForm = useForm({ ids: userIds });
+
+    bulkDeleteForm.delete('/users/bulk-delete', {
+        onStart: () => {
+            deleting.value = true;
+        },
+        onSuccess: () => {
             deleting.value = false;
             deleteUsersDialog.value = false;
-            // Update local users list if page data is available
-            if (page && page.props && page.props.users) {
-                usersList.value = [...page.props.users];
-            }
             selectedUsers.value = [];
         },
         onError: () => {
             deleting.value = false;
+            deleteUsersDialog.value = false;
+            selectedUsers.value = [];
+        },
+        onFinish: () => {
+            deleting.value = false;
+            deleteUsersDialog.value = false;
+            selectedUsers.value = [];
         }
     });
 };
