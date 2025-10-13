@@ -13,7 +13,7 @@ const model = computed(() => [
     {
         label: t('nav.system'),
         items: [
-            { label: t('nav.users'), icon: 'pi pi-fw pi-users', to: '/uikit/formlayout' },
+            { label: t('nav.users'), icon: 'pi pi-fw pi-users', to: '/users' },
         ]
     },
 ]);

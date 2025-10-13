@@ -62,6 +62,17 @@ const messages = {
       error: 'Lỗi',
       warning: 'Cảnh báo',
       info: 'Thông tin',
+      yes: 'Có',
+      no: 'Không',
+      ok: 'Đồng ý',
+      cancel: 'Hủy',
+      confirm: 'Xác nhận',
+      loading: 'Đang tải...',
+      save: 'Lưu',
+      edit: 'Sửa',
+      delete: 'Xóa',
+      add: 'Thêm',
+      search: 'Tìm kiếm',
     },
     // Navigation & Menu
     nav: {
@@ -72,6 +83,62 @@ const messages = {
       profile: 'Hồ sơ',
       system: 'Hệ thống',
       users: 'Người dùng',
+    },
+    // Users
+    users: {
+      title: 'Quản lý người dùng',
+      user: 'Người dùng',
+      name: 'Tên',
+      email: 'Email',
+      password: 'Mật khẩu',
+      confirmPassword: 'Xác nhận mật khẩu',
+      createdAt: 'Ngày tạo',
+      updatedAt: 'Ngày cập nhật',
+      actions: 'Thao tác',
+
+      // Buttons & Actions
+      add: 'Thêm',
+      edit: 'Sửa',
+      delete: 'Xóa',
+      save: 'Lưu',
+      cancel: 'Hủy',
+      search: 'Tìm kiếm',
+      export: 'Xuất dữ liệu',
+      import: 'Nhập dữ liệu',
+
+      // Dialogs
+      addUser: 'Thêm người dùng',
+      editUser: 'Sửa người dùng',
+      userDetails: 'Chi tiết người dùng',
+      confirmDelete: 'Xác nhận xóa',
+      confirmDeleteMessage: 'Bạn có chắc chắn muốn xóa người dùng {name}?',
+      confirmBulkDelete: 'Xác nhận xóa nhiều',
+      confirmBulkDeleteMessage: 'Bạn có chắc chắn muốn xóa những người dùng đã chọn?',
+
+      // Messages
+      createSuccess: 'Tạo người dùng thành công!',
+      createError: 'Có lỗi xảy ra khi tạo người dùng!',
+      updateSuccess: 'Cập nhật người dùng thành công!',
+      updateError: 'Có lỗi xảy ra khi cập nhật người dùng!',
+      deleteSuccess: 'Xóa người dùng thành công!',
+      deleteError: 'Có lỗi xảy ra khi xóa người dùng!',
+      bulkDeleteSuccess: 'Xóa nhiều người dùng thành công!',
+      bulkDeleteError: 'Có lỗi xảy ra khi xóa nhiều người dùng!',
+      loadError: 'Có lỗi xảy ra khi tải danh sách người dùng!',
+
+      // Validation
+      nameRequired: 'Tên là bắt buộc',
+      emailRequired: 'Email là bắt buộc',
+      emailInvalid: 'Email không đúng định dạng',
+      passwordRequired: 'Mật khẩu là bắt buộc',
+      passwordMin: 'Mật khẩu phải có ít nhất 8 ký tự',
+      passwordConfirmRequired: 'Xác nhận mật khẩu là bắt buộc',
+      passwordConfirmMismatch: 'Xác nhận mật khẩu không khớp',
+
+      // Table
+      showing: 'Hiển thị từ {first} đến {last} trong tổng số {total} người dùng',
+      noData: 'Không có dữ liệu',
+      loading: 'Đang tải...',
     },
     // Home Page
     home: {
@@ -162,6 +229,17 @@ const messages = {
       error: 'Error',
       warning: 'Warning',
       info: 'Information',
+      yes: 'Yes',
+      no: 'No',
+      ok: 'OK',
+      cancel: 'Cancel',
+      confirm: 'Confirm',
+      loading: 'Loading...',
+      save: 'Save',
+      edit: 'Edit',
+      delete: 'Delete',
+      add: 'Add',
+      search: 'Search',
     },
     // Navigation & Menu
     nav: {
@@ -172,6 +250,62 @@ const messages = {
       profile: 'Profile',
       system: 'System',
       users: 'Users',
+    },
+    // Users
+    users: {
+      title: 'User Management',
+      user: 'User',
+      name: 'Name',
+      email: 'Email',
+      password: 'Password',
+      confirmPassword: 'Confirm Password',
+      createdAt: 'Created At',
+      updatedAt: 'Updated At',
+      actions: 'Actions',
+
+      // Buttons & Actions
+      add: 'Add',
+      edit: 'Edit',
+      delete: 'Delete',
+      save: 'Save',
+      cancel: 'Cancel',
+      search: 'Search',
+      export: 'Export',
+      import: 'Import',
+
+      // Dialogs
+      addUser: 'Add User',
+      editUser: 'Edit User',
+      userDetails: 'User Details',
+      confirmDelete: 'Confirm Delete',
+      confirmDeleteMessage: 'Are you sure you want to delete user {name}?',
+      confirmBulkDelete: 'Confirm Bulk Delete',
+      confirmBulkDeleteMessage: 'Are you sure you want to delete selected users?',
+
+      // Messages
+      createSuccess: 'User created successfully!',
+      createError: 'An error occurred while creating user!',
+      updateSuccess: 'User updated successfully!',
+      updateError: 'An error occurred while updating user!',
+      deleteSuccess: 'User deleted successfully!',
+      deleteError: 'An error occurred while deleting user!',
+      bulkDeleteSuccess: 'Users deleted successfully!',
+      bulkDeleteError: 'An error occurred while deleting users!',
+      loadError: 'An error occurred while loading users!',
+
+      // Validation
+      nameRequired: 'Name is required',
+      emailRequired: 'Email is required',
+      emailInvalid: 'Invalid email format',
+      passwordRequired: 'Password is required',
+      passwordMin: 'Password must be at least 8 characters',
+      passwordConfirmRequired: 'Password confirmation is required',
+      passwordConfirmMismatch: 'Password confirmation does not match',
+
+      // Table
+      showing: 'Showing {first} to {last} of {total} users',
+      noData: 'No data available',
+      loading: 'Loading...',
     },
     // Home Page
     home: {

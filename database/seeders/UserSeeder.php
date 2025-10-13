@@ -18,5 +18,9 @@ class UserSeeder extends Seeder
             'email' => 'nguyenvancuong@honghafeed.com.vn',
             'password' => bcrypt('Hongha@123'),
         ]);
+
+        foreach (range(1, 10) as $index) {
+            \App\Models\User::factory()->create();
+        }
     }
 }
