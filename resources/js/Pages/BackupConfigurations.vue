@@ -82,7 +82,7 @@
                 <Card>
                     <template #title>
                         <div class="flex items-center justify-between">
-                            <h2 class="text- font-bold">Cấu hình Backup</h2>
+                            <h5 class="font-bold">Cấu hình Backup</h5>
                         </div>
                     </template>
                     <template #content>
