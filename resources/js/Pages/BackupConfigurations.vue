@@ -224,7 +224,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { Head } from '@inertiajs/vue3'
-import { useForm } from '@inertiajs/vue3'
+import { useForm, router } from '@inertiajs/vue3'
 import { useToast } from 'primevue/usetoast'
 import Button from 'primevue/button'
 import Card from 'primevue/card'
@@ -312,10 +312,19 @@ const editConfig = (config) => {
     showEditModal.value = true
 }
 
-const handleConfigSaved = () => {
+const handleConfigSaved = async () => {
     closeModal()
-    // Reload page hoặc refetch data
-    window.location.reload()
+    // Refetch configurations from server instead of reloading page
+    try {
+        await router.reload()
+    } catch (error) {
+        toast.add({
+            severity: 'error',
+            summary: 'Lỗi reload',
+            detail: 'Không thể cập nhật danh sách backup!',
+            life: 5000
+        })
+    }
 }
 
 const runBackup = async (config) => {
