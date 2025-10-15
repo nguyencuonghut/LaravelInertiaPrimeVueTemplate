@@ -14,6 +14,14 @@ const model = computed(() => [
         label: t('nav.system'),
         items: [
             { label: t('nav.users'), icon: 'pi pi-fw pi-users', to: '/users' },
+            {
+                label: 'Backup & Bảo trì',
+                icon: 'pi pi-fw pi-shield',
+                items: [
+                    { label: 'Backup thủ công', icon: 'pi pi-fw pi-download', to: '/backup' },
+                    { label: 'Auto Backup', icon: 'pi pi-fw pi-clock', to: '/backup/configurations' }
+                ]
+            },
         ]
     },
 ]);
