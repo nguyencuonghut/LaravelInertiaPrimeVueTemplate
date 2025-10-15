@@ -40,7 +40,7 @@
                                     <i class="pi pi-cloud-download text-blue-600 text-xl sm:text-2xl"></i>
                                 </div>
                                 <div class="sm:ml-4">
-                                    <p class="text-xs sm:text-sm font-medium text-muted-color">Tổng Backup</p>
+                                    <p class="text-xs sm:text-sm font-medium text-muted-color">Tổng Backup gần đây</p>
                                     <p class="text-xl sm:text-2xl font-semibold">{{ totalBackups }}</p>
                                 </div>
                             </div>
