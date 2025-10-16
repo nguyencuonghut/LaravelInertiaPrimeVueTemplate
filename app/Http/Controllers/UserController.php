@@ -10,14 +10,18 @@ use App\Http\Resources\RoleResource;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class UserController extends Controller
 {
+    use AuthorizesRequests;
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
+        $this->authorize('viewAny', User::class);
         $users = UserResource::collection(
             User::with('roles')->withCount('roles')->latest()->get()
         )->resolve();
@@ -34,6 +38,8 @@ class UserController extends Controller
      */
     public function create()
     {
+        $this->authorize('create', User::class);
+
         return inertia('UserCreate');
     }
 
@@ -42,6 +48,8 @@ class UserController extends Controller
      */
     public function store(StoreUserRequest $request)
     {
+        $this->authorize('create', User::class);
+
         $validated = $request->validated();
         $validated['password'] = Hash::make($validated['password']);
 
@@ -61,6 +69,8 @@ class UserController extends Controller
      */
     public function show(User $user)
     {
+        $this->authorize('view', $user);
+
         return inertia('UserShow', [
             'user' => new UserResource($user)
         ]);
@@ -71,6 +81,8 @@ class UserController extends Controller
      */
     public function edit(User $user)
     {
+        $this->authorize('update', $user);
+
         return inertia('UserEdit', [
             'user' => new UserResource($user)
         ]);
@@ -81,6 +93,8 @@ class UserController extends Controller
      */
     public function update(UpdateUserRequest $request, User $user)
     {
+        $this->authorize('update', $user);
+
         $validated = $request->validated();
 
         $user->update($validated);
@@ -99,6 +113,8 @@ class UserController extends Controller
      */
     public function destroy(User $user)
     {
+        $this->authorize('delete', $user);
+
         $user->delete();
 
         return redirect()->route('users.index')->with([
@@ -112,6 +128,8 @@ class UserController extends Controller
      */
     public function bulkDelete(Request $request)
     {
+        $this->authorize('bulkDelete', User::class);
+
         $request->validate([
             'ids' => 'required|array',
             'ids.*' => 'exists:users,id'

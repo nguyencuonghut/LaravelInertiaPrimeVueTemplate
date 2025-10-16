@@ -21,14 +21,6 @@ class GoogleDriveOAuthController extends Controller
      */
     public function redirectToGoogle(Request $request)
     {
-        // Chỉ admin mới có quyền
-        $user = $request->user();
-
-        //TODO: Bỏ check role admin sau khi có hệ thống phân quyền
-        // if (optional($user->role)->name !== 'Quản trị') {
-        //     abort(403, 'Bạn không có quyền thực hiện thao tác này.');
-        // }
-
         try {
             $authUrl = $this->googleDriveService->getAuthorizationUrl();
 
@@ -141,12 +133,6 @@ class GoogleDriveOAuthController extends Controller
      */
     public function getFolders(Request $request)
     {
-        $user = $request->user();
-        //TODO: Bỏ check role admin sau khi có hệ thống phân quyền
-        // if (optional($user->role)->name !== 'Quản trị') {
-        //     abort(403, 'Bạn không có quyền thực hiện thao tác này.');
-        // }
-
         try {
             $tokens = Session::get('google_drive_tokens');
 
@@ -193,12 +179,6 @@ class GoogleDriveOAuthController extends Controller
      */
     public function createBackupFolder(Request $request)
     {
-        $user = $request->user();
-        //TODO: Bỏ check role admin sau khi có hệ thống phân quyền
-        // if (optional($user->role)->name !== 'Quản trị') {
-        //     abort(403, 'Bạn không có quyền thực hiện thao tác này.');
-        // }
-
         $request->validate([
             'parent_folder_id' => 'nullable|string',
             'folder_name' => 'required|string|max:100'
@@ -249,12 +229,6 @@ class GoogleDriveOAuthController extends Controller
      */
     public function saveFolderSelection(Request $request)
     {
-        $user = $request->user();
-        //TODO: Bỏ check role admin sau khi có hệ thống phân quyền
-        // if (optional($user->role)->name !== 'Quản trị') {
-        //     abort(403, 'Bạn không có quyền thực hiện thao tác này.');
-        // }
-
         $request->validate([
             'folder_id' => 'required|string',
             'folder_name' => 'required|string'
@@ -305,12 +279,6 @@ class GoogleDriveOAuthController extends Controller
      */
     public function exchangeToken(Request $request)
     {
-        $user = $request->user();
-        //TODO: Bỏ check role admin sau khi có hệ thống phân quyền
-        // if (optional($user->role)->name !== 'Quản trị') {
-        //     abort(403, 'Bạn không có quyền thực hiện thao tác này.');
-        // }
-
         $request->validate([
             'code' => 'required|string',
             'state' => 'required|string'
@@ -388,12 +356,6 @@ class GoogleDriveOAuthController extends Controller
      */
     public function getConnectionStatus(Request $request)
     {
-        $user = $request->user();
-        //TODO: Bỏ check role admin sau khi có hệ thống phân quyền
-        // if (optional($user->role)->name !== 'Quản trị') {
-        //     abort(403, 'Bạn không có quyền thực hiện thao tác này.');
-        // }
-
         try {
             $googleDriveConfig = Session::get('google_drive_config');
 
@@ -431,12 +393,6 @@ class GoogleDriveOAuthController extends Controller
      */
     public function disconnect(Request $request)
     {
-        $user = $request->user();
-        //TODO: Bỏ check role admin sau khi có hệ thống phân quyền
-        // if (optional($user->role)->name !== 'Quản trị') {
-        //     abort(403, 'Bạn không có quyền thực hiện thao tác này.');
-        // }
-
         // Xóa tokens và config khỏi session
         Session::forget(['google_drive_tokens', 'google_drive_config', 'google_drive_state']);
 

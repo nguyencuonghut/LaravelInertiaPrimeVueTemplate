@@ -13,22 +13,18 @@ use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use ZipArchive;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class BackupController extends Controller
 {
+    use AuthorizesRequests;
+
     /**
      * Display backup page
      */
     public function index()
     {
-        // Chỉ admin mới có quyền backup
-        $user = request()->user();
-
-        //TODO: Bỏ check role admin sau khi có hệ thống phân quyền
-        // if (optional($user->role)->name !== 'Quản trị') {
-        //     abort(403, 'Bạn không có quyền truy cập chức năng này.');
-        // }
-
+        $this->authorize('viewAny', BackupConfiguration::class);
         $configurations = BackupConfiguration::with(['creator', 'logs' => function($query) {
             $query->latest()->limit(5);
         }])->get();
@@ -47,13 +43,7 @@ class BackupController extends Controller
      */
     public function configurations()
     {
-        // Chỉ admin mới có quyền
-        $user = request()->user();
-
-        //TODO: Bỏ check role admin sau khi có hệ thống phân quyền
-        // if (optional($user->role)->name !== 'Quản trị') {
-        //     abort(403, 'Bạn không có quyền truy cập chức năng này.');
-        // }
+        $this->authorize('viewConfigurations', BackupConfiguration::class);
 
         $configurations = BackupConfiguration::with(['creator', 'logs' => function($query) {
             $query->latest()->limit(3);
@@ -77,12 +67,9 @@ class BackupController extends Controller
      */
     public function storeConfiguration(Request $request)
     {
-        $user = $request->user();
+        $this->authorize('createConfiguration', BackupConfiguration::class);
 
-        //TODO: Bỏ check role admin sau khi có hệ thống phân quyền
-        // if (optional($user->role)->name !== 'Quản trị') {
-        //     abort(403, 'Bạn không có quyền thực hiện thao tác này.');
-        // }
+        $user = $request->user();
 
         $request->validate([
             'name' => 'required|string|max:255',
@@ -133,11 +120,7 @@ class BackupController extends Controller
      */
     public function testGoogleDrive(Request $request, GoogleDriveService $googleDriveService)
     {
-        $user = $request->user();
-        //TODO: Bỏ check role admin sau khi có hệ thống phân quyền
-        // if (optional($user->role)->name !== 'Quản trị') {
-        //     abort(403, 'Bạn không có quyền thực hiện thao tác này.');
-        // }
+        $this->authorize('manageGoogleDrive', BackupConfiguration::class);
 
         try {
             // Get tokens from session instead of request config
@@ -176,11 +159,9 @@ class BackupController extends Controller
      */
     public function updateConfiguration(Request $request, BackupConfiguration $configuration)
     {
+        $this->authorize('updateConfiguration', $configuration);
+
         $user = $request->user();
-        //TODO: Bỏ check role admin sau khi có hệ thống phân quyền
-        // if (optional($user->role)->name !== 'Quản trị') {
-        //     abort(403, 'Bạn không có quyền thực hiện thao tác này.');
-        // }
 
         $request->validate([
             'name' => 'required|string|max:255',
@@ -232,11 +213,7 @@ class BackupController extends Controller
      */
     public function deleteConfiguration(Request $request, BackupConfiguration $configuration)
     {
-        $user = $request->user();
-        //TODO: Bỏ check role admin sau khi có hệ thống phân quyền
-        // if (optional($user->role)->name !== 'Quản trị') {
-        //     abort(403, 'Bạn không có quyền thực hiện thao tác này.');
-        // }
+        $this->authorize('deleteConfiguration', $configuration);
 
         $configName = $configuration->name;
 
@@ -257,11 +234,7 @@ class BackupController extends Controller
      */
     public function toggleConfiguration(Request $request, BackupConfiguration $configuration)
     {
-        $user = $request->user();
-        //TODO: Bỏ check role admin sau khi có hệ thống phân quyền
-        // if (optional($user->role)->name !== 'Quản trị') {
-        //     abort(403, 'Bạn không có quyền thực hiện thao tác này.');
-        // }
+        $this->authorize('toggleConfiguration', $configuration);
 
         $configuration->update([
             'is_active' => $request->is_active
@@ -278,11 +251,7 @@ class BackupController extends Controller
      */
     public function runConfiguration(Request $request, BackupConfiguration $configuration, AutoBackupService $autoBackupService)
     {
-        $user = $request->user();
-        //TODO: Bỏ check role admin sau khi có hệ thống phân quyền
-        // if (optional($user->role)->name !== 'Quản trị') {
-        //     abort(403, 'Bạn không có quyền thực hiện thao tác này.');
-        // }
+        $this->authorize('runConfiguration', $configuration);
 
         try {
             $log = $autoBackupService->executeBackup($configuration);
@@ -309,13 +278,7 @@ class BackupController extends Controller
      */
     public function backup(Request $request)
     {
-        // Chỉ admin mới có quyền backup
-        $user = $request->user();
-
-        //TODO: Bỏ check role admin sau khi có hệ thống phân quyền
-        // if (optional($user->role)->name !== 'Quản trị') {
-        //     abort(403, 'Bạn không có quyền thực hiện backup.');
-        // }
+        $this->authorize('create', BackupConfiguration::class);
 
         $backupPath = null;
         $zipPath = null;

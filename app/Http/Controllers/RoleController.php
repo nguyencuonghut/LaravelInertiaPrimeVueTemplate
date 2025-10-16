@@ -10,14 +10,18 @@ use App\Http\Resources\RoleResource;
 use App\Http\Resources\PermissionResource;
 use App\Http\Requests\StoreRoleRequest;
 use App\Http\Requests\UpdateRoleRequest;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class RoleController extends Controller
 {
+    use AuthorizesRequests;
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
+        $this->authorize('viewAny', Role::class);
         $roles = RoleResource::collection(
             Role::with('permissions')->withCount(['permissions', 'users'])->latest()->get()
         )->resolve();
@@ -34,6 +38,8 @@ class RoleController extends Controller
      */
     public function create()
     {
+        $this->authorize('create', Role::class);
+
         $permissions = PermissionResource::collection(
             Permission::all()
         )->resolve();
@@ -46,6 +52,8 @@ class RoleController extends Controller
      */
     public function store(StoreRoleRequest $request)
     {
+        $this->authorize('create', Role::class);
+
         $validated = $request->validated();
 
         $role = Role::create(['name' => $validated['name']]);
@@ -70,6 +78,8 @@ class RoleController extends Controller
      */
     public function show(Role $role)
     {
+        $this->authorize('view', $role);
+
         $role->load('permissions', 'users');
 
         return inertia('RoleShow', [
@@ -82,6 +92,8 @@ class RoleController extends Controller
      */
     public function edit(Role $role)
     {
+        $this->authorize('update', $role);
+
         $role->load('permissions');
 
         $permissions = PermissionResource::collection(
@@ -99,6 +111,8 @@ class RoleController extends Controller
      */
     public function update(UpdateRoleRequest $request, Role $role)
     {
+        $this->authorize('update', $role);
+
         $validated = $request->validated();
 
         $role->update(['name' => $validated['name']]);
@@ -123,6 +137,8 @@ class RoleController extends Controller
      */
     public function destroy(Role $role)
     {
+        $this->authorize('delete', $role);
+
         // Prevent deleting system roles
         $systemRoles = ['Super Admin', 'Admin'];
         if (in_array($role->name, $systemRoles)) {
@@ -150,6 +166,8 @@ class RoleController extends Controller
      */
     public function bulkDelete(Request $request)
     {
+        $this->authorize('bulkDelete', Role::class);
+
         $request->validate([
             'ids' => 'required|array',
             'ids.*' => 'exists:roles,id'
