@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Models\Role;
 use App\Http\Resources\UserResource;
+use App\Http\Resources\RoleResource;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use Illuminate\Support\Facades\Hash;
@@ -17,10 +19,14 @@ class UserController extends Controller
     public function index()
     {
         $users = UserResource::collection(
-            User::latest()->get()
+            User::with('roles')->withCount('roles')->latest()->get()
         )->resolve();
 
-        return inertia('UserIndex', compact('users'));
+        $roles = RoleResource::collection(
+            Role::all()
+        )->resolve();
+
+        return inertia('UserIndex', compact('users', 'roles'));
     }
 
     /**
@@ -40,6 +46,11 @@ class UserController extends Controller
         $validated['password'] = Hash::make($validated['password']);
 
         $user = User::create($validated);
+
+        // Sync roles
+        if (isset($validated['roles'])) {
+            $user->syncRoles($validated['roles']);
+        }
 
         return redirect()->route('users.index')->with([
             'message' => 'users.createSuccess',
@@ -73,6 +84,11 @@ class UserController extends Controller
         $validated = $request->validated();
 
         $user->update($validated);
+
+        // Sync roles
+        if (isset($validated['roles'])) {
+            $user->syncRoles($validated['roles']);
+        }
 
         return redirect()->route('users.index')->with([
             'message' => 'users.updateSuccess',

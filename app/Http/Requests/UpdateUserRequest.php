@@ -31,6 +31,8 @@ class UpdateUserRequest extends FormRequest
                 'max:255',
                 Rule::unique('users')->ignore($this->user)
             ],
+            'roles' => ['required', 'array'],
+            'roles.*' => ['exists:roles,id'],
         ];
     }
 
@@ -50,6 +52,9 @@ class UpdateUserRequest extends FormRequest
             'email.email' => __('users.emailInvalid'),
             'email.max' => __('validation.max.string'),
             'email.unique' => __('users.emailExists'),
+            'roles.required' => 'Vai trò là bắt buộc',
+            'roles.array' => 'Vai trò phải là một mảng',
+            'roles.*.exists' => 'Vai trò được chọn không hợp lệ',
         ];
     }
 }

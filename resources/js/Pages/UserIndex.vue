@@ -45,6 +45,11 @@
                 <Column selectionMode="multiple" style="width: 3rem" :exportable="false"></Column>
                 <Column field="name" :header="t('users.name')" sortable style="min-width: 16rem"></Column>
                 <Column field="email" :header="t('users.email')" sortable style="min-width: 10rem"></Column>
+                <Column field="roles" :header="t('users.roles')" style="min-width: 12rem">
+                    <template #body="slotProps">
+                        <Tag v-for="role in slotProps.data.roles" :key="role.id" :value="role.name" severity="info" class="mr-1" />
+                    </template>
+                </Column>
                 <Column field="created_at" :header="t('users.createdAt')" sortable style="min-width: 10rem">
                     <template #body="slotProps">
                         {{ formatDate(slotProps.data.created_at) }}
@@ -86,6 +91,22 @@
                     />
                     <small v-if="submitted && !user.email" class="text-red-500">{{ t('users.emailRequired') }}</small>
                     <small v-if="hasError('email')" class="p-error block mt-1">{{ t(getError('email')) }}</small>
+                </div>
+                <div>
+                    <label for="roles" class="block font-bold mb-3">{{ t('users.roles') }}</label>
+                    <MultiSelect
+                        id="roles"
+                        v-model="user.roles"
+                        :options="props.roles"
+                        optionLabel="name"
+                        optionValue="id"
+                        :placeholder="t('users.selectRoles')"
+                        :invalid="submitted && (!user.roles || user.roles.length === 0) || hasError('roles')"
+                        fluid
+                        display="chip"
+                    />
+                    <small v-if="submitted && (!user.roles || user.roles.length === 0)" class="text-red-500">Vai trò là bắt buộc</small>
+                    <small v-if="hasError('roles')" class="p-error block mt-1">{{ t(getError('roles')) }}</small>
                 </div>
                 <div v-if="!isEditing">
                     <label for="password" class="block font-bold mb-3">{{ t('users.password') }}</label>
@@ -160,6 +181,10 @@ const props = defineProps({
     users: {
         type: Array,
         default: () => []
+    },
+    roles: {
+        type: Array,
+        default: () => []
     }
 });
 
@@ -232,7 +257,10 @@ const hideDialog = () => {
 
 const editUser = (userData) => {
     resetForm();
-    user.value = { ...userData };
+    user.value = {
+        ...userData,
+        roles: userData.roles ? userData.roles.map(role => role.id) : []
+    };
     userDialog.value = true;
 };
 
@@ -240,7 +268,7 @@ const saveUser = () => {
     submitted.value = true;
 
     // Basic client-side validation
-    if (!user.value.name || !user.value.email) {
+    if (!user.value.name || !user.value.email || !user.value.roles || user.value.roles.length === 0) {
         return;
     }
 
@@ -253,6 +281,7 @@ const saveUser = () => {
     const userData = {
         name: user.value.name,
         email: user.value.email,
+        roles: user.value.roles,
     };
 
     if (!isEditing.value) {

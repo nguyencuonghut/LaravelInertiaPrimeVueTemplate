@@ -25,6 +25,8 @@ class StoreUserRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'roles' => ['required', 'array'],
+            'roles.*' => ['exists:roles,id'],
         ];
     }
 
@@ -48,6 +50,9 @@ class StoreUserRequest extends FormRequest
             'password.string' => __('validation.string'),
             'password.min' => __('users.passwordMin'),
             'password.confirmed' => __('users.passwordConfirmMismatch'),
+            'roles.required' => 'Vai trò là bắt buộc',
+            'roles.array' => 'Vai trò phải là một mảng',
+            'roles.*.exists' => 'Vai trò được chọn không hợp lệ',
         ];
     }
 }

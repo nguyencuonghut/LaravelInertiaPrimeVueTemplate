@@ -19,6 +19,14 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'email_verified_at' => $this->email_verified_at,
+            'roles' => $this->when(
+                $this->relationLoaded('roles'),
+                fn() => RoleResource::collection($this->roles)->resolve()
+            ),
+            'roles_count' => $this->when(
+                isset($this->roles_count),
+                fn() => $this->roles_count
+            ),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];
