@@ -83,6 +83,7 @@ const messages = {
       profile: 'Hồ sơ',
       system: 'Hệ thống',
       users: 'Người dùng',
+      roles: 'Vai trò',
     },
     // Users
     users: {
@@ -250,6 +251,7 @@ const messages = {
       profile: 'Profile',
       system: 'System',
       users: 'Users',
+      roles: 'Roles',
     },
     // Users
     users: {

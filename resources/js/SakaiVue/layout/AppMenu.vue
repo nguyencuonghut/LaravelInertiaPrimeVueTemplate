@@ -14,6 +14,7 @@ const model = computed(() => [
         label: t('nav.system'),
         items: [
             { label: t('nav.users'), icon: 'pi pi-fw pi-users', to: '/users' },
+            { label: t('nav.roles'), icon: 'pi pi-fw pi-lock', to: '/roles' },
             {
                 label: 'Backup & Bảo trì',
                 icon: 'pi pi-fw pi-shield',

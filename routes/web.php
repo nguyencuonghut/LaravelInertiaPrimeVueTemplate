@@ -5,6 +5,7 @@ use Inertia\Inertia;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\RoleController;
 
 /*** Login Routes ***/
 Route::group(['middleware' => 'guest'], function () {
@@ -33,6 +34,8 @@ Route::group(['middleware' => 'auth'], function () {
     Route::delete('users/bulk-delete', [UserController::class, 'bulkDelete'])->name('users.bulk-delete');
     Route::resource('users', UserController::class);
 
+    // Role routes
+    Route::resource('roles', RoleController::class);
 
     // Backup routes
     Route::get('backup', [\App\Http\Controllers\BackupController::class, 'index'])->name('backup.index');
