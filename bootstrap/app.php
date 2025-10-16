@@ -26,5 +26,14 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Handle 403 errors with Inertia
+        $exceptions->respond(function ($response, $exception, $request) {
+            if ($response->getStatusCode() === 403 && $request->header('X-Inertia')) {
+                return \Inertia\Inertia::render('Error403')
+                    ->toResponse($request)
+                    ->setStatusCode(403);
+            }
+
+            return $response;
+        });
     })->create();

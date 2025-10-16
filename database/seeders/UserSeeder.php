@@ -19,7 +19,7 @@ class UserSeeder extends Seeder
             'email' => 'nguyenvancuong@honghafeed.com.vn',
             'password' => bcrypt('Hongha@123'),
         ]);
-        $superAdmin->assignRole('super-admin');
+        $superAdmin->assignRole('Super Admin');
 
         // Create admin user
         $admin = User::factory()->create([
@@ -27,7 +27,7 @@ class UserSeeder extends Seeder
             'email' => 'admin@example.com',
             'password' => bcrypt('password'),
         ]);
-        $admin->assignRole('admin');
+        $admin->assignRole('Admin');
 
         // Create manager user
         $manager = User::factory()->create([
@@ -35,12 +35,12 @@ class UserSeeder extends Seeder
             'email' => 'manager@example.com',
             'password' => bcrypt('password'),
         ]);
-        $manager->assignRole('manager');
+        $manager->assignRole('Manager');
 
         // Create regular users
         foreach (range(1, 10) as $index) {
             $user = User::factory()->create();
-            $user->assignRole('user');
+            $user->assignRole('User');
         }
 
         $this->command->info('Users created and roles assigned successfully!');

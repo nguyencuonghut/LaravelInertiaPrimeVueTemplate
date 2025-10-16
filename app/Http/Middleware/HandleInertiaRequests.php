@@ -46,11 +46,23 @@ class HandleInertiaRequests extends Middleware
                 'message' => $request->session()->get('message'),
                 'type' => $request->session()->get('type'),
             ],
-            'auth' => Auth::user() ? [
+            'auth' => Auth::check() ? [
                 'user' => [
                     'id' => Auth::user()->id,
                     'name' => Auth::user()->name,
                     'email' => Auth::user()->email,
+                    'roles' => Auth::user()->roles->map(function ($role) {
+                        return [
+                            'id' => $role->id,
+                            'name' => $role->name,
+                        ];
+                    })->toArray(),
+                    'permissions' => Auth::user()->getAllPermissions()->map(function ($permission) {
+                        return [
+                            'id' => $permission->id,
+                            'name' => $permission->name,
+                        ];
+                    })->toArray(),
                 ],
             ] : null
         ]);

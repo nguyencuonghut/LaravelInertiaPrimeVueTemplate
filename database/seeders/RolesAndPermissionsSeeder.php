@@ -53,11 +53,11 @@ class RolesAndPermissionsSeeder extends Seeder
         // Create roles and assign permissions
 
         // Super Admin - has all permissions
-        $superAdmin = Role::create(['name' => 'super-admin']);
+        $superAdmin = Role::create(['name' => 'Super Admin']);
         $superAdmin->givePermissionTo(Permission::all());
 
         // Admin - has most permissions except some critical ones
-        $admin = Role::create(['name' => 'admin']);
+        $admin = Role::create(['name' => 'Admin']);
         $admin->givePermissionTo([
             'view users',
             'create users',
@@ -70,7 +70,7 @@ class RolesAndPermissionsSeeder extends Seeder
         ]);
 
         // Manager - can manage users and backups
-        $manager = Role::create(['name' => 'manager']);
+        $manager = Role::create(['name' => 'Manager']);
         $manager->givePermissionTo([
             'view users',
             'create users',
@@ -81,7 +81,7 @@ class RolesAndPermissionsSeeder extends Seeder
         ]);
 
         // User - basic permissions
-        $user = Role::create(['name' => 'user']);
+        $user = Role::create(['name' => 'User']);
         $user->givePermissionTo([
             'view activity logs',
         ]);
