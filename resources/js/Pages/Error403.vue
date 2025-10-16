@@ -1,29 +1,33 @@
 <template>
-    <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-red-50 to-red-100 dark:from-gray-900 dark:to-gray-800 px-4">
-        <div class="text-center">
+    <Head>
+        <title>403 - Không có quyền truy cập</title>
+    </Head>
+
+    <div>
+        <div class="card">
+            <div class="error-content">
             <!-- Error Icon -->
             <div class="mb-8">
-                <i class="pi pi-lock text-8xl text-red-500 animate-pulse"></i>
+                <i class="pi pi-lock error-icon"></i>
             </div>
 
             <!-- Error Code -->
-            <h1 class="text-9xl font-extrabold text-red-600 dark:text-red-400 mb-4">403</h1>
+            <h1 class="error-code">403</h1>
 
             <!-- Error Message -->
-            <h2 class="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-4">
+            <h2 class="error-title">
                 Không có quyền truy cập
             </h2>
-            <p class="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-md mx-auto">
+            <p class="error-description">
                 Bạn không có quyền truy cập vào trang này. Vui lòng liên hệ quản trị viên nếu bạn cho rằng đây là lỗi.
             </p>
 
             <!-- Action Buttons -->
-            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mb-8">
                 <Button
                     label="Quay lại trang chủ"
                     icon="pi pi-home"
                     @click="goHome"
-                    severity="primary"
                     size="large"
                 />
                 <Button
@@ -37,34 +41,35 @@
             </div>
 
             <!-- Additional Info -->
-            <div class="mt-12 p-6 bg-white dark:bg-gray-800 rounded-lg shadow-lg max-w-2xl mx-auto">
-                <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-3">
+            <div class="info-card">
+                <h3 class="info-title">
                     <i class="pi pi-info-circle mr-2"></i>
                     Tại sao tôi thấy trang này?
                 </h3>
-                <ul class="text-left text-gray-600 dark:text-gray-300 space-y-2">
-                    <li class="flex items-start">
-                        <i class="pi pi-check-circle text-green-500 mr-2 mt-1"></i>
+                <ul class="info-list">
+                    <li class="info-item">
+                        <i class="pi pi-check-circle mr-2"></i>
                         <span>Bạn không có vai trò phù hợp để truy cập trang này</span>
                     </li>
-                    <li class="flex items-start">
-                        <i class="pi pi-check-circle text-green-500 mr-2 mt-1"></i>
+                    <li class="info-item">
+                        <i class="pi pi-check-circle mr-2"></i>
                         <span>Bạn không có quyền thực hiện thao tác này</span>
                     </li>
-                    <li class="flex items-start">
-                        <i class="pi pi-check-circle text-green-500 mr-2 mt-1"></i>
+                    <li class="info-item">
+                        <i class="pi pi-check-circle mr-2"></i>
                         <span>Tài khoản của bạn chưa được cấp quyền cần thiết</span>
                     </li>
                 </ul>
             </div>
 
             <!-- Contact Support -->
-            <div class="mt-8 text-gray-500 dark:text-gray-400">
+            <div class="contact-section">
                 <p class="mb-2">Cần hỗ trợ?</p>
                 <p class="text-sm">
                     <i class="pi pi-envelope mr-1"></i>
-                    Liên hệ: <a href="mailto:admin@example.com" class="text-blue-600 hover:underline">admin@example.com</a>
+                    Liên hệ: <a href="mailto:admin@example.com" class="contact-link">admin@example.com</a>
                 </p>
+            </div>
             </div>
         </div>
     </div>
@@ -72,6 +77,8 @@
 
 <script setup>
 import { router } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
+import Button from 'primevue/button';
 
 const goHome = () => {
     router.visit('/');
@@ -83,8 +90,99 @@ const goBack = () => {
 </script>
 
 <style scoped>
-.animate-pulse {
+.error-content {
+    text-align: center;
+    max-width: 800px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 2rem 0;
+}
+
+.error-icon {
+    font-size: 6rem;
+    color: var(--red-500);
     animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.error-code {
+    font-size: 8rem;
+    font-weight: 800;
+    color: var(--red-600);
+    margin-bottom: 1rem;
+    line-height: 1;
+}
+
+.error-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-color);
+    margin-bottom: 1rem;
+}
+
+.error-description {
+    font-size: 1.25rem;
+    color: var(--text-color-secondary);
+    margin-bottom: 2rem;
+    max-width: 28rem;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.info-card {
+    margin-top: 3rem;
+    padding: 2rem;
+    background: var(--surface-card);
+    border-radius: var(--border-radius);
+    box-shadow: var(--card-shadow);
+    max-width: 42rem;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.info-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text-color);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.info-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.info-item {
+    display: flex;
+    align-items: flex-start;
+    color: var(--text-color-secondary);
+}
+
+.info-item i {
+    color: var(--green-500);
+    margin-top: 0.25rem;
+    flex-shrink: 0;
+}
+
+.contact-section {
+    margin-top: 2rem;
+    color: var(--text-color-secondary);
+}
+
+.contact-link {
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+.contact-link:hover {
+    text-decoration: underline;
 }
 
 @keyframes pulse {
@@ -93,6 +191,25 @@ const goBack = () => {
     }
     50% {
         opacity: 0.5;
+    }
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+    .error-code {
+        font-size: 5rem;
+    }
+
+    .error-title {
+        font-size: 1.5rem;
+    }
+
+    .error-description {
+        font-size: 1rem;
+    }
+
+    .info-card {
+        padding: 1.5rem;
     }
 }
 </style>

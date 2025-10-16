@@ -26,14 +26,12 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        // Handle 403 errors with Inertia
-        $exceptions->respond(function ($response, $exception, $request) {
-            if ($response->getStatusCode() === 403 && $request->header('X-Inertia')) {
+        // Handle 403 Forbidden errors with custom Inertia page
+        $exceptions->renderable(function (\Symfony\Component\HttpKernel\Exception\HttpException $e, $request) {
+            if ($e->getStatusCode() === 403) {
                 return \Inertia\Inertia::render('Error403')
                     ->toResponse($request)
                     ->setStatusCode(403);
             }
-
-            return $response;
         });
     })->create();
