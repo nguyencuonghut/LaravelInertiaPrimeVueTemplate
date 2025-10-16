@@ -153,7 +153,6 @@ import { FilterMatchMode } from '@primevue/core/api';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { UserService } from '@/services';
 import { useI18n } from '@/composables/useI18n';
-import { useFlashMessages } from '@/composables/useFlashMessages';
 import { useFormValidation } from '@/composables/useFormValidation';
 
 // Define props
@@ -166,7 +165,6 @@ const props = defineProps({
 
 // Composables
 const { t } = useI18n();
-const { handleFlashMessages } = useFlashMessages();
 const { errors, hasError, getError, processing, setProcessing } = useFormValidation();
 
 // Test useForm cho delete
@@ -195,9 +193,6 @@ const isEditing = computed(() => user.value.id);
 
 // Watch for props changes to handle flash messages after operations
 const page = usePage();
-watch(() => [page.props.flash, page.props.message], () => {
-    handleFlashMessages();
-}, { deep: true });
 
 // Watch for users props changes and update local usersList
 watch(() => props.users, (newUsers) => {
