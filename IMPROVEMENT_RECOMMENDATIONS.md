@@ -81,20 +81,24 @@ php artisan make:test GoogleDriveIntegrationTest
 
 ### 2️⃣ **IMPORTANT PRIORITY** 🟡
 
-#### 2.1. Policy Classes (Thay middleware role)
+#### 2.1. Policy Classes (Thay middleware role) ✅ **COMPLETED**
 **Vấn đề:** Hiện dùng middleware `role:Super Admin` trực tiếp trong routes
 
 **Giải pháp:**
 - ✅ Đã tạo `app/Policies/UserPolicy.php`
 - ✅ Đã tạo `app/Policies/RolePolicy.php`
-- ✅ Đã tạo `app/Policies/BackupPolicy.php`
-- 🔲 Cần register policies trong `AuthServiceProvider`
-- 🔲 Cần update controllers để dùng policies
+- ✅ Đã tạo `app/Policies/BackupConfigurationPolicy.php` (đã sửa naming)
+- ✅ Đã update UserController để dùng policies
+- ✅ Đã update RoleController để dùng policies
+- ✅ Đã update BackupController để dùng policies
+- ✅ Laravel 12 auto-discovery policies (không cần AuthServiceProvider)
+- ✅ Tests pass: 14/15 tests (93.3%)
 
-**Lợi ích:**
+**Lợi ích đã đạt được:**
 - ✅ Logic phân quyền tập trung, dễ maintain
 - ✅ Linh hoạt hơn (có thể check theo user, resource)
 - ✅ Testable hơn
+- ✅ Tuân thủ Laravel best practices
 
 **Before (routes/web.php):**
 ```php

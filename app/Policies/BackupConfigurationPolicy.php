@@ -6,7 +6,7 @@ use App\Models\User;
 use App\Models\BackupConfiguration;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
-class BackupPolicy
+class BackupConfigurationPolicy
 {
     use HandlesAuthorization;
 
