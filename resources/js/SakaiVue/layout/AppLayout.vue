@@ -1,6 +1,7 @@
 <script setup>
 import { useLayout } from '@/SakaiVue/layout/composables/layout';
 import { computed, ref, watch, onMounted } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 import AppFooter from './AppFooter.vue';
 import AppSidebar from './AppSidebar.vue';
 import AppTopbar from './AppTopbar.vue';
@@ -12,12 +13,18 @@ import { useFlashMessages } from '@/composables/useFlashMessages';
 const { layoutConfig, layoutState, isSidebarActive } = useLayout();
 const toast = useToast();
 const { handleFlashMessages } = useFlashMessages();
+const page = usePage();
 
 // Initialize toast service for the entire app
 onMounted(() => {
     ToastService.init(toast);
     handleFlashMessages();
 });
+
+// Watch for flash messages changes
+watch(() => [page.props.flash, page.props.message], () => {
+    handleFlashMessages();
+}, { deep: true });
 
 const outsideClickListener = ref(null);
 

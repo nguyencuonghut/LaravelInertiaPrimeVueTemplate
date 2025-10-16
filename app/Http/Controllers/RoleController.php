@@ -127,7 +127,7 @@ class RoleController extends Controller
         $systemRoles = ['Super Admin', 'Admin'];
         if (in_array($role->name, $systemRoles)) {
             return redirect()->route('roles.index')->with([
-                'message' => 'Không thể xóa vai trò hệ thống!',
+                'message' => 'roles.cannotDeleteSystemRoles',
                 'type' => 'error'
             ]);
         }
@@ -140,7 +140,7 @@ class RoleController extends Controller
             ->log('Deleted role: ' . $roleName);
 
         return redirect()->route('roles.index')->with([
-            'message' => 'Xóa vai trò thành công!',
+            'message' => 'roles.deleteSuccess',
             'type' => 'success'
         ]);
     }
@@ -163,7 +163,7 @@ class RoleController extends Controller
 
         if ($rolesToDelete->isEmpty()) {
             return redirect()->route('roles.index')->with([
-                'message' => 'Không thể xóa vai trò hệ thống!',
+                'message' => 'roles.cannotDeleteSystemRoles',
                 'type' => 'error'
             ]);
         }
@@ -177,7 +177,7 @@ class RoleController extends Controller
         $rolesToDelete->each->delete();
 
         return redirect()->route('roles.index')->with([
-            'message' => 'Xóa các vai trò thành công!',
+            'message' => 'roles.bulkDeleteSuccess',
             'type' => 'success'
         ]);
     }

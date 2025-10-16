@@ -141,6 +141,19 @@ const messages = {
       noData: 'Không có dữ liệu',
       loading: 'Đang tải...',
     },
+    // Roles
+    roles: {
+      createSuccess: 'Tạo vai trò thành công!',
+      createError: 'Có lỗi xảy ra khi tạo vai trò!',
+      updateSuccess: 'Cập nhật vai trò thành công!',
+      updateError: 'Có lỗi xảy ra khi cập nhật vai trò!',
+      deleteSuccess: 'Xóa vai trò thành công!',
+      deleteError: 'Có lỗi xảy ra khi xóa vai trò!',
+      bulkDeleteSuccess: 'Xóa các vai trò thành công!',
+      bulkDeleteError: 'Có lỗi xảy ra khi xóa các vai trò!',
+      cannotDeleteSystemRoles: 'Không thể xóa vai trò hệ thống!',
+      loadError: 'Có lỗi xảy ra khi tải danh sách vai trò!',
+    },
     // Home Page
     home: {
       title: 'Trang Chủ',
@@ -308,6 +321,19 @@ const messages = {
       showing: 'Showing {first} to {last} of {total} users',
       noData: 'No data available',
       loading: 'Loading...',
+    },
+    // Roles
+    roles: {
+      createSuccess: 'Role created successfully!',
+      createError: 'An error occurred while creating role!',
+      updateSuccess: 'Role updated successfully!',
+      updateError: 'An error occurred while updating role!',
+      deleteSuccess: 'Role deleted successfully!',
+      deleteError: 'An error occurred while deleting role!',
+      bulkDeleteSuccess: 'Roles deleted successfully!',
+      bulkDeleteError: 'An error occurred while deleting roles!',
+      cannotDeleteSystemRoles: 'Cannot delete system roles!',
+      loadError: 'An error occurred while loading roles!',
     },
     // Home Page
     home: {
