@@ -6,7 +6,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Role;
 use App\Models\Permission;
-use Inertia\Inertia;
+use App\Http\Resources\RoleResource;
+use App\Http\Resources\PermissionResource;
+use App\Http\Requests\StoreRoleRequest;
+use App\Http\Requests\UpdateRoleRequest;
 
 class RoleController extends Controller
 {
@@ -15,11 +18,15 @@ class RoleController extends Controller
      */
     public function index()
     {
-        $roles = Role::with('permissions')->get();
+        $roles = RoleResource::collection(
+            Role::with('permissions')->withCount(['permissions', 'users'])->latest()->get()
+        )->resolve();
 
-        return Inertia::render('Roles/Index', [
-            'roles' => $roles,
-        ]);
+        $permissions = PermissionResource::collection(
+            Permission::all()
+        )->resolve();
+
+        return inertia('RoleIndex', compact('roles', 'permissions'));
     }
 
     /**
@@ -27,23 +34,19 @@ class RoleController extends Controller
      */
     public function create()
     {
-        $permissions = Permission::all();
+        $permissions = PermissionResource::collection(
+            Permission::all()
+        )->resolve();
 
-        return Inertia::render('Roles/Create', [
-            'permissions' => $permissions,
-        ]);
+        return inertia('RoleCreate', compact('permissions'));
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreRoleRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:roles,name',
-            'permissions' => 'array',
-            'permissions.*' => 'exists:permissions,id',
-        ]);
+        $validated = $request->validated();
 
         $role = Role::create(['name' => $validated['name']]);
 
@@ -56,8 +59,10 @@ class RoleController extends Controller
             ->causedBy(Auth::user())
             ->log('Created role: ' . $role->name);
 
-        return redirect()->route('roles.index')
-            ->with('success', 'Role created successfully.');
+        return redirect()->route('roles.index')->with([
+            'message' => 'roles.createSuccess',
+            'type' => 'success'
+        ]);
     }
 
     /**
@@ -67,8 +72,8 @@ class RoleController extends Controller
     {
         $role->load('permissions', 'users');
 
-        return Inertia::render('Roles/Show', [
-            'role' => $role,
+        return inertia('RoleShow', [
+            'role' => new RoleResource($role),
         ]);
     }
 
@@ -78,10 +83,13 @@ class RoleController extends Controller
     public function edit(Role $role)
     {
         $role->load('permissions');
-        $permissions = Permission::all();
 
-        return Inertia::render('Roles/Edit', [
-            'role' => $role,
+        $permissions = PermissionResource::collection(
+            Permission::all()
+        )->resolve();
+
+        return inertia('RoleEdit', [
+            'role' => new RoleResource($role),
             'permissions' => $permissions,
         ]);
     }
@@ -89,13 +97,9 @@ class RoleController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Role $role)
+    public function update(UpdateRoleRequest $request, Role $role)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:roles,name,' . $role->id,
-            'permissions' => 'array',
-            'permissions.*' => 'exists:permissions,id',
-        ]);
+        $validated = $request->validated();
 
         $role->update(['name' => $validated['name']]);
 
@@ -108,8 +112,10 @@ class RoleController extends Controller
             ->causedBy(Auth::user())
             ->log('Updated role: ' . $role->name);
 
-        return redirect()->route('roles.index')
-            ->with('success', 'Role updated successfully.');
+        return redirect()->route('roles.index')->with([
+            'message' => 'roles.updateSuccess',
+            'type' => 'success'
+        ]);
     }
 
     /**
@@ -117,6 +123,15 @@ class RoleController extends Controller
      */
     public function destroy(Role $role)
     {
+        // Prevent deleting system roles
+        $systemRoles = ['Super Admin', 'Admin'];
+        if (in_array($role->name, $systemRoles)) {
+            return redirect()->route('roles.index')->with([
+                'message' => 'Không thể xóa vai trò hệ thống!',
+                'type' => 'error'
+            ]);
+        }
+
         $roleName = $role->name;
         $role->delete();
 
@@ -124,7 +139,46 @@ class RoleController extends Controller
             ->causedBy(Auth::user())
             ->log('Deleted role: ' . $roleName);
 
-        return redirect()->route('roles.index')
-            ->with('success', 'Role deleted successfully.');
+        return redirect()->route('roles.index')->with([
+            'message' => 'Xóa vai trò thành công!',
+            'type' => 'success'
+        ]);
+    }
+
+    /**
+     * Remove multiple resources from storage.
+     */
+    public function bulkDelete(Request $request)
+    {
+        $request->validate([
+            'ids' => 'required|array',
+            'ids.*' => 'exists:roles,id'
+        ]);
+
+        // Prevent deleting system roles
+        $systemRoles = ['Super Admin', 'Admin'];
+        $rolesToDelete = Role::whereIn('id', $request->ids)
+            ->whereNotIn('name', $systemRoles)
+            ->get();
+
+        if ($rolesToDelete->isEmpty()) {
+            return redirect()->route('roles.index')->with([
+                'message' => 'Không thể xóa vai trò hệ thống!',
+                'type' => 'error'
+            ]);
+        }
+
+        foreach ($rolesToDelete as $role) {
+            activity()
+                ->causedBy(Auth::user())
+                ->log('Bulk deleted role: ' . $role->name);
+        }
+
+        $rolesToDelete->each->delete();
+
+        return redirect()->route('roles.index')->with([
+            'message' => 'Xóa các vai trò thành công!',
+            'type' => 'success'
+        ]);
     }
 }

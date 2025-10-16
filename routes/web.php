@@ -35,6 +35,7 @@ Route::group(['middleware' => 'auth'], function () {
     Route::resource('users', UserController::class);
 
     // Role routes
+    Route::delete('roles/bulk-delete', [RoleController::class, 'bulkDelete'])->name('roles.bulk-delete');
     Route::resource('roles', RoleController::class);
 
     // Backup routes
