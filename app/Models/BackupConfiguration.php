@@ -5,10 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Activitylog\LogOptions;
 use Carbon\Carbon;
 
 class BackupConfiguration extends Model
 {
+    use LogsActivity;
+
     protected $fillable = [
         'name',
         'is_active',
@@ -113,5 +117,12 @@ class BackupConfiguration extends Model
     public function getFormattedNextRunAtAttribute(): string
     {
         return $this->next_run_at ? $this->next_run_at->format('d/m/Y H:i') : 'Chưa xác định';
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly([]) // Disable auto-logging, use custom logs in controllers instead
+            ->dontSubmitEmptyLogs();
     }
 }

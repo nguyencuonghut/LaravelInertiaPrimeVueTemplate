@@ -197,6 +197,7 @@ const getActivityIcon = (description) => {
     if (desc.includes('cập nhật') || desc.includes('updated')) return 'pi pi-pencil text-blue-500';
     if (desc.includes('xóa') || desc.includes('deleted')) return 'pi pi-trash text-red-500';
     if (desc.includes('khôi phục') || desc.includes('restored')) return 'pi pi-refresh text-green-500';
+    if (desc.includes('sao lưu') || desc.includes('backup')) return 'pi pi-download text-blue-500';
 
     return 'pi pi-circle-fill text-gray-400';
 };

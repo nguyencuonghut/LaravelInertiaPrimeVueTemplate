@@ -109,6 +109,18 @@ class BackupController extends Controller
         // Tính toán next_run_at
         $config->updateNextRunTime();
 
+        // Store activity log
+        activity()
+            ->performedOn($config)
+            ->causedBy($user)
+            ->withProperties([
+                'config' => $config->name,
+                'schedule' => $config->schedule,
+                'backup_options' => $config->backup_options,
+                'retention_days' => $config->retention_days
+            ])
+            ->log('Tạo cấu hình backup mới: ' . $config->name);
+
         return redirect()->back()->with('flash', [
             'type' => 'success',
             'message' => 'Cấu hình backup đã được tạo thành công!'
@@ -202,6 +214,18 @@ class BackupController extends Controller
         // Tính toán lại next_run_at
         $configuration->updateNextRunTime();
 
+        // Store activity log
+        activity()
+            ->performedOn($configuration)
+            ->causedBy($user)
+            ->withProperties([
+                'config' => $configuration->name,
+                'schedule' => $configuration->schedule,
+                'backup_options' => $configuration->backup_options,
+                'retention_days' => $configuration->retention_days
+            ])
+            ->log('Cập nhật cấu hình backup: ' . $configuration->name);
+
         return redirect()->back()->with('flash', [
             'type' => 'success',
             'message' => 'Cấu hình backup đã được cập nhật thành công!'
@@ -223,6 +247,14 @@ class BackupController extends Controller
         // Delete the configuration
         $configuration->delete();
 
+        // Store activity log
+        activity()
+            ->causedBy($request->user())
+            ->withProperties([
+                'config_name' => $configName
+            ])
+            ->log("Đã xóa cấu hình backup: {$configName}");
+
         return redirect()->back()->with('flash', [
             'type' => 'success',
             'message' => "Đã xóa cấu hình backup '{$configName}' thành công"
@@ -236,9 +268,26 @@ class BackupController extends Controller
     {
         $this->authorize('toggleConfiguration', $configuration);
 
+        $oldStatus = $configuration->is_active;
+        $newStatus = $request->is_active;
+
         $configuration->update([
-            'is_active' => $request->is_active
+            'is_active' => $newStatus
         ]);
+
+        // Log toggle action
+        activity()
+            ->performedOn($configuration)
+            ->causedBy($request->user())
+            ->withProperties([
+                'config_name' => $configuration->name,
+                'old_status' => $oldStatus ? 'active' : 'inactive',
+                'new_status' => $newStatus ? 'active' : 'inactive'
+            ])
+            ->log($newStatus
+                ? "Kích hoạt cấu hình backup: {$configuration->name}"
+                : "Tạm dừng cấu hình backup: {$configuration->name}"
+            );
 
         return redirect()->back()->with('flash', [
             'type' => 'success',
@@ -255,6 +304,17 @@ class BackupController extends Controller
 
         try {
             $log = $autoBackupService->executeBackup($configuration);
+
+            // Store activity log
+            activity()
+                ->performedOn($configuration)
+                ->causedBy($request->user())
+                ->withProperties([
+                    'config_name' => $configuration->name,
+                    'log_id' => $log->id,
+                    'status' => $log->status
+                ])
+                ->log("Thực thi backup thủ công cho cấu hình: {$configuration->name}");
 
             if ($log->status === 'success') {
                 return redirect()->back()->with('flash', [
@@ -273,7 +333,9 @@ class BackupController extends Controller
                 'message' => 'Có lỗi xảy ra: ' . $e->getMessage()
             ]);
         }
-    }    /**
+    }
+
+    /**
      * Perform system backup
      */
     public function backup(Request $request)
@@ -318,7 +380,16 @@ class BackupController extends Controller
 
             Log::info("Backup completed successfully: {$backupName}");
 
-            // 6. Trả về file zip để download
+            // 6. Log activity before return
+            activity()
+                ->causedBy($request->user())
+                ->withProperties([
+                    'backup_name' => $backupName,
+                    'timestamp' => $timestamp
+                ])
+                ->log("Thực hiện backup hệ thống: {$backupName}");
+
+            // 7. Trả về file zip để download
             return response()->download($zipPath, $backupName . '.zip')->deleteFileAfterSend(true);
 
         } catch (\Exception $e) {
