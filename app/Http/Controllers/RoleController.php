@@ -62,10 +62,15 @@ class RoleController extends Controller
             $role->syncPermissions($validated['permissions']);
         }
 
+        // Log activity
         activity()
             ->performedOn($role)
             ->causedBy(Auth::user())
-            ->log('Created role: ' . $role->name);
+            ->withProperties([
+                'role_name' => $role->name,
+                'permissions' => $role->permissions?->pluck('name')->toArray()
+            ])
+            ->log('Tạo vai trò mới: ' . $role->name);
 
         return redirect()->route('roles.index')->with([
             'message' => 'roles.createSuccess',
@@ -124,7 +129,11 @@ class RoleController extends Controller
         activity()
             ->performedOn($role)
             ->causedBy(Auth::user())
-            ->log('Updated role: ' . $role->name);
+            ->withProperties([
+                'role_name' => $role->name,
+                'permissions' => $role->permissions?->pluck('name')->toArray()
+            ])
+            ->log('Sửa vai trò: ' . $role->name);
 
         return redirect()->route('roles.index')->with([
             'message' => 'roles.updateSuccess',
@@ -153,7 +162,12 @@ class RoleController extends Controller
 
         activity()
             ->causedBy(Auth::user())
-            ->log('Deleted role: ' . $roleName);
+            ->performedOn($role)
+            ->withProperties([
+                'role_name' => $role->name,
+                'permissions' => $role->permissions?->pluck('name')->toArray()
+            ])
+            ->log('Xóa vai trò: ' . $roleName);
 
         return redirect()->route('roles.index')->with([
             'message' => 'roles.deleteSuccess',
@@ -189,7 +203,11 @@ class RoleController extends Controller
         foreach ($rolesToDelete as $role) {
             activity()
                 ->causedBy(Auth::user())
-                ->log('Bulk deleted role: ' . $role->name);
+                ->withProperties([
+                    'role_name' => $role->name,
+                    'permissions' => $role->permissions?->pluck('name')->toArray()
+                ])
+                ->log('Xóa vai trò: ' . $role->name);
         }
 
         $rolesToDelete->each->delete();

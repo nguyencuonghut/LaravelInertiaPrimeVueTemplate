@@ -16,8 +16,7 @@ class Role extends SpatieRole
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['name', 'guard_name'])
-            ->logOnlyDirty()
+            ->logOnly([]) // Disable auto-logging, use custom logs in controllers instead
             ->dontSubmitEmptyLogs();
     }
 }
