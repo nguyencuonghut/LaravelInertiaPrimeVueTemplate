@@ -10,6 +10,7 @@ use App\Http\Resources\RoleResource;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class UserController extends Controller
@@ -62,11 +63,24 @@ class UserController extends Controller
             $user->syncRoles($validated['roles']);
         }
 
+        // Log activity
+        activity()
+            ->causedBy(Auth::user())
+            ->performedOn($user)
+            ->withProperties([
+                'user_name' => $user->name,
+                'user_email' => $user->email,
+                'roles' => $validated['roles'] ?? []
+            ])
+            ->log('Đã tạo người dùng mới');
+
         return redirect()->route('users.index')->with([
             'message' => 'users.createSuccess',
             'type' => 'success'
         ]);
-    }    /**
+    }
+
+    /**
      * Display the specified resource.
      */
     public function show(User $user)
@@ -98,26 +112,65 @@ class UserController extends Controller
         $this->authorize('update', $user);
 
         $validated = $request->validated();
+        
+        // Store old values for logging
+        $oldName = $user->name;
+        $oldEmail = $user->email;
+        $changes = [];
+        
+        // Check what changed
+        if (isset($validated['name']) && $validated['name'] !== $oldName) {
+            $changes['name'] = ['old' => $oldName, 'new' => $validated['name']];
+        }
+        if (isset($validated['email']) && $validated['email'] !== $oldEmail) {
+            $changes['email'] = ['old' => $oldEmail, 'new' => $validated['email']];
+        }
 
         $user->update($validated);
 
-        // Sync roles
+        // Sync roles if provided
         if (isset($validated['roles'])) {
+            $oldRoles = $user->roles->pluck('name')->toArray();
             $user->syncRoles($validated['roles']);
+            $changes['roles'] = ['old' => $oldRoles, 'new' => $validated['roles']];
+        }
+
+        // Log update if there are changes
+        if (!empty($changes)) {
+            activity()
+                ->causedBy(Auth::user())
+                ->performedOn($user)
+                ->withProperties($changes)
+                ->log('Đã cập nhật thông tin người dùng');
         }
 
         return redirect()->route('users.index')->with([
             'message' => 'users.updateSuccess',
             'type' => 'success'
         ]);
-    }    /**
+    }
+
+    /**
      * Remove the specified resource from storage.
      */
     public function destroy(User $user)
     {
         $this->authorize('delete', $user);
 
+        $userName = $user->name;
+        $userEmail = $user->email;
+
         $user->delete();
+
+        // Log soft delete
+        activity()
+            ->causedBy(Auth::user())
+            ->performedOn($user)
+            ->withProperties([
+                'user_name' => $userName,
+                'user_email' => $userEmail
+            ])
+            ->log('Đã xóa người dùng');
 
         return redirect()->route('users.index')->with([
             'message' => 'users.deleteSuccess',
@@ -130,7 +183,6 @@ class UserController extends Controller
      */
     public function bulkDelete(Request $request)
     {
-        \Log::info($request->all());
         $this->authorize('bulkDelete', User::class);
 
         $request->validate([
@@ -138,7 +190,16 @@ class UserController extends Controller
             'ids.*' => 'exists:users,id'
         ]);
 
+        $users = User::whereIn('id', $request->ids)->get();
+        $userNames = $users->pluck('name')->toArray();
+
         User::whereIn('id', $request->ids)->delete();
+
+        // Log bulk delete
+        activity()
+            ->causedBy(Auth::user())
+            ->withProperties(['users' => $userNames])
+            ->log('Đã xóa nhiều người dùng');
 
         return redirect()->route('users.index')->with([
             'message' => 'users.bulkDeleteSuccess',
@@ -157,6 +218,16 @@ class UserController extends Controller
 
         $user->restore();
 
+        // Log restore action
+        activity()
+            ->causedBy(Auth::user())
+            ->performedOn($user)
+            ->withProperties([
+                'user_name' => $user->name,
+                'user_email' => $user->email
+            ])
+            ->log('Đã khôi phục người dùng');
+
         return redirect()->route('users.index')->with([
             'message' => 'users.restoreSuccess',
             'type' => 'success'
@@ -171,6 +242,16 @@ class UserController extends Controller
         $user = User::withTrashed()->findOrFail($id);
 
         $this->authorize('forceDelete', $user);
+
+        // Log before deleting (vì sau khi delete không còn user)
+        activity()
+            ->causedBy(Auth::user())
+            ->withProperties([
+                'user_id' => $user->id,
+                'user_name' => $user->name,
+                'user_email' => $user->email
+            ])
+            ->log('Đã xóa vĩnh viễn người dùng');
 
         $user->forceDelete();
 

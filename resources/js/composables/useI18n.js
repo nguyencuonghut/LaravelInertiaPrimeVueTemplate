@@ -73,6 +73,7 @@ const messages = {
       delete: 'Xóa',
       add: 'Thêm',
       search: 'Tìm kiếm',
+      action: 'Thao tác',
       // Tooltips
       restore: 'Khôi phục',
       forceDelete: 'Xóa vĩnh viễn',
@@ -167,6 +168,19 @@ const messages = {
       bulkDeleteError: 'Có lỗi xảy ra khi xóa các vai trò!',
       cannotDeleteSystemRoles: 'Không thể xóa vai trò hệ thống!',
       loadError: 'Có lỗi xảy ra khi tải danh sách vai trò!',
+    },
+    // Activity Logs
+    activityLog: {
+      title: 'Nhật ký hoạt động',
+      activityLog: 'Nhật ký hoạt động',
+      id: 'ID',
+      time: 'Thời gian',
+      causer: 'Người thực hiện',
+      action: 'Hành động',
+      subject: 'Đối tượng',
+      detail: 'Chi tiết',
+      deleteSuccess: 'Xóa nhật ký hoạt động thành công!',
+      clearSuccess: 'Xóa tất cả nhật ký hoạt động thành công!',
     },
     // Home Page
     home: {
@@ -268,6 +282,7 @@ const messages = {
       delete: 'Delete',
       add: 'Add',
       search: 'Search',
+      action: 'Action',
       // Tooltips
       restore: 'Restore',
       forceDelete: 'Force Delete',
@@ -363,6 +378,21 @@ const messages = {
       cannotDeleteSystemRoles: 'Cannot delete system roles!',
       loadError: 'An error occurred while loading roles!',
     },
+
+    // Activity Logs
+    activityLog: {
+      title: 'Activity Logs',
+      activityLog: 'Activity Log',
+      id: 'ID',
+      time: 'Time',
+      causer: 'Causer',
+      action: 'Action',
+      subject: 'Subject',
+      detail: 'Detail',
+      deleteSuccess: 'Activity log deleted successfully!',
+      clearSuccess: 'All activity logs cleared successfully!',
+    },
+
     // Home Page
     home: {
       title: 'Home',

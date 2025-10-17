@@ -30,6 +30,7 @@ const model = computed(() => {
                         { label: 'Auto Backup', icon: 'pi pi-fw pi-clock', to: '/backup/configurations' }
                     ]
                 },
+                { label: 'Nhật ký hoạt động', icon: 'pi pi-fw pi-list', to: '/activity-logs' }
             ]
         });
     }

@@ -3,16 +3,21 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Activity;
-use Inertia\Inertia;
+use Spatie\Activitylog\Models\Activity;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class ActivityLogController extends Controller
 {
+    use AuthorizesRequests;
+
     /**
      * Display a listing of the activity logs.
      */
     public function index(Request $request)
     {
+        // Only Super Admin can view activity logs
+        $this->authorize('viewAny', Activity::class);
+
         $query = Activity::with('causer', 'subject');
 
         // Filter by causer (user)
@@ -41,7 +46,7 @@ class ActivityLogController extends Controller
 
         $activities = $query->latest()->paginate(20);
 
-        return Inertia::render('ActivityLogs/Index', [
+        return inertia('ActivityLogIndex', [
             'activities' => $activities,
             'filters' => $request->only(['causer_id', 'subject_type', 'date_from', 'date_to', 'search']),
         ]);
@@ -52,9 +57,11 @@ class ActivityLogController extends Controller
      */
     public function show(Activity $activity)
     {
+        $this->authorize('view', $activity);
+
         $activity->load('causer', 'subject');
 
-        return Inertia::render('ActivityLogs/Show', [
+        return inertia('ActivityLogShow', [
             'activity' => $activity,
         ]);
     }
@@ -64,10 +71,14 @@ class ActivityLogController extends Controller
      */
     public function destroy(Activity $activity)
     {
+        $this->authorize('delete', $activity);
+
         $activity->delete();
 
-        return redirect()->route('activity-logs.index')
-            ->with('success', 'Activity log deleted successfully.');
+        return redirect()->route('activity-logs.index')->with([
+            'message' => 'activityLog.deleteSuccess',
+            'type' => 'success'
+        ]);
     }
 
     /**
@@ -75,9 +86,13 @@ class ActivityLogController extends Controller
      */
     public function clear()
     {
+        $this->authorize('deleteAny', Activity::class);
+
         Activity::truncate();
 
-        return redirect()->route('activity-logs.index')
-            ->with('success', 'All activity logs cleared successfully.');
+        return redirect()->route('activity-logs.index')->with([
+            'message' => 'activityLog.clearSuccess',
+            'type' => 'success'
+        ]);
     }
 }

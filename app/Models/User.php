@@ -56,8 +56,7 @@ class User extends Authenticatable
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['name', 'email'])
-            ->logOnlyDirty()
+            ->logOnly([]) // Disable auto-logging, use custom logs in controllers instead
             ->dontSubmitEmptyLogs();
     }
 }

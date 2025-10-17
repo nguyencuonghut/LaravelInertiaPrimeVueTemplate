@@ -6,6 +6,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\ActivityLogController;
 
 /*** Login Routes ***/
 Route::group(['middleware' => 'guest'], function () {
@@ -40,6 +41,10 @@ Route::group(['middleware' => 'auth'], function () {
     // Role Management Routes - Authorization handled by RolePolicy
     Route::delete('roles/bulk-delete', [RoleController::class, 'bulkDelete'])->name('roles.bulk-delete');
     Route::resource('roles', RoleController::class);
+
+    // Activity Log Routes - Authorization handled by ActivityPolicy
+    Route::delete('activity-logs/clear', [ActivityLogController::class, 'clear'])->name('activity-logs.clear');
+    Route::resource('activity-logs', ActivityLogController::class)->only(['index', 'show', 'destroy']);
 
     // Backup Routes - Authorization handled by BackupPolicy
     Route::get('backup', [\App\Http\Controllers\BackupController::class, 'index'])->name('backup.index');
