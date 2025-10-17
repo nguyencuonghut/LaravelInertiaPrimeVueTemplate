@@ -27,6 +27,8 @@ class UserResource extends JsonResource
                 isset($this->roles_count),
                 fn() => $this->roles_count
             ),
+            'deleted_at' => $this->deleted_at,
+            'is_deleted' => $this->trashed(),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

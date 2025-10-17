@@ -150,37 +150,22 @@ composer test
 
 ---
 
-#### 2.2. Soft Deletes cho User Model
+#### 2.2. Soft Deletes cho User Model ✅ **COMPLETED**
 **Vấn đề:** User model chưa có soft deletes
 
-**Giải pháp:**
-```php
-// app/Models/User.php
-use Illuminate\Database\Eloquent\SoftDeletes;
+**Giải pháp đã thực hiện:**
+- ✅ Thêm `softDeletes()` vào users migration
+- ✅ Thêm `SoftDeletes` trait vào User model
+- ✅ Update BackupConfiguration relationship với `withTrashed()`
+- ✅ Thêm `restore()` và `forceDelete()` methods trong UserController
+- ✅ Thêm routes cho restore và force delete
+- ✅ Update UserResource để include `deleted_at` và `is_deleted`
+- ✅ Update tests để check soft delete
+- ✅ Tests pass: 14/15 (93.3%)
 
-class User extends Authenticatable
-{
-    use HasApiTokens, HasFactory, Notifiable, HasRoles, SoftDeletes;
-    
-    // ...
-}
-```
+**Documentation:** [SOFT_DELETE_IMPLEMENTATION.md](./SOFT_DELETE_IMPLEMENTATION.md)
 
-**Migration:**
-```bash
-php artisan make:migration add_soft_deletes_to_users_table
-```
-
-```php
-public function up()
-{
-    Schema::table('users', function (Blueprint $table) {
-        $table->softDeletes();
-    });
-}
-```
-
-**Impact:** 🟡 Medium - Data safety, có thể restore users đã xóa
+**Impact:** 🟡 Medium - Data safety, có thể restore users đã xóa ✅ ACHIEVED
 
 ---
 

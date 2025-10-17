@@ -114,7 +114,7 @@ export class UserService {
         const { onStart, onFinish, onError, onSuccess } = options;
         const { t } = useI18n();
 
-        router.delete(`/users/${userId}`, {}, {
+        router.delete(`/users/${userId}`, {
             onStart: () => {
                 if (onStart) onStart();
             },
@@ -146,7 +146,10 @@ export class UserService {
         const { onStart, onFinish, onError, onSuccess } = options;
         const { t } = useI18n();
 
-        router.delete('/users/bulk-delete', { ids: userIds }, {
+        router.delete('/users/bulk-delete', {
+            data: {
+                ids: userIds, // Gửi mảng IDs
+            },
             onStart: () => {
                 if (onStart) onStart();
             },
@@ -195,6 +198,68 @@ export class UserService {
             },
             onSuccess: () => {
                 if (onSuccess) onSuccess();
+            }
+        });
+    }
+
+    /**
+     * Restore a soft deleted user
+     * @param {number} userId - User ID to restore
+     * @param {Object} options - Additional options
+     */
+    static restore(userId, options = {}) {
+        const { onStart, onFinish, onError, onSuccess } = options;
+        const { t } = useI18n();
+
+        router.patch(`/users/${userId}/restore`, {}, {
+            onStart: () => {
+                if (onStart) onStart();
+            },
+            onFinish: () => {
+                if (onFinish) onFinish();
+            },
+            onError: (errors) => {
+                if (errors.message) {
+                    ToastService.error(t(errors.message));
+                } else {
+                    ToastService.error(t('users.restoreError'));
+                }
+                if (onError) onError(errors);
+            },
+            onSuccess: (page) => {
+                // Success message sẽ được hiển thị qua flash message từ backend
+                if (onSuccess) onSuccess(page);
+            }
+        });
+    }
+
+    /**
+     * Permanently delete a user (force delete)
+     * @param {number} userId - User ID to permanently delete
+     * @param {Object} options - Additional options
+     */
+    static forceDelete(userId, options = {}) {
+        const { onStart, onFinish, onError, onSuccess } = options;
+        const { t } = useI18n();
+
+        router.delete(`/users/${userId}/force`, {
+            onStart: () => {
+                if (onStart) onStart();
+            },
+            onFinish: () => {
+                if (onFinish) onFinish();
+            },
+            onError: (errors) => {
+                if (errors.message) {
+                    ToastService.error(t(errors.message));
+                } else {
+                    ToastService.error(t('users.forceDeleteError'));
+                }
+                if (onError) onError(errors);
+            },
+            onSuccess: (page) => {
+                // Success message sẽ được hiển thị qua flash message từ backend
+                if (onSuccess) onSuccess(page);
             }
         });
     }

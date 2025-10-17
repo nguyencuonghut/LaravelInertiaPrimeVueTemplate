@@ -22,8 +22,10 @@ class UserController extends Controller
     public function index()
     {
         $this->authorize('viewAny', User::class);
+
+        // Include soft deleted users for Super Admin
         $users = UserResource::collection(
-            User::with('roles')->withCount('roles')->latest()->get()
+            User::withTrashed()->with('roles')->withCount('roles')->latest()->get()
         )->resolve();
 
         $roles = RoleResource::collection(
@@ -128,6 +130,7 @@ class UserController extends Controller
      */
     public function bulkDelete(Request $request)
     {
+        \Log::info($request->all());
         $this->authorize('bulkDelete', User::class);
 
         $request->validate([
@@ -139,6 +142,40 @@ class UserController extends Controller
 
         return redirect()->route('users.index')->with([
             'message' => 'users.bulkDeleteSuccess',
+            'type' => 'success'
+        ]);
+    }
+
+    /**
+     * Restore a soft deleted user.
+     */
+    public function restore(string $id)
+    {
+        $user = User::withTrashed()->findOrFail($id);
+
+        $this->authorize('restore', $user);
+
+        $user->restore();
+
+        return redirect()->route('users.index')->with([
+            'message' => 'users.restoreSuccess',
+            'type' => 'success'
+        ]);
+    }
+
+    /**
+     * Permanently delete a user.
+     */
+    public function forceDelete(string $id)
+    {
+        $user = User::withTrashed()->findOrFail($id);
+
+        $this->authorize('forceDelete', $user);
+
+        $user->forceDelete();
+
+        return redirect()->route('users.index')->with([
+            'message' => 'User permanently deleted',
             'type' => 'success'
         ]);
     }

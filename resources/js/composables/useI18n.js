@@ -73,6 +73,16 @@ const messages = {
       delete: 'Xóa',
       add: 'Thêm',
       search: 'Tìm kiếm',
+      // Tooltips
+      restore: 'Khôi phục',
+      forceDelete: 'Xóa vĩnh viễn',
+      confirmBulkDelete: 'Xác nhận xóa nhiều',
+      confirmBulkDeleteMessage: 'Bạn có chắc chắn muốn xóa những mục đã chọn không?',
+      confirmRestore: 'Xác nhận khôi phục',
+      confirmRestoreMessage: 'Bạn có chắc chắn muốn khôi phục {name} không?',
+      confirmForceDelete: 'Xác nhận xóa vĩnh viễn',
+      forceDeleteMessage: 'Bạn có chắc chắn muốn xóa vĩnh viễn {name} không?',
+      forceDeleteWarning: 'Hành động này không thể hoàn tác!',
     },
     // Navigation & Menu
     nav: {
@@ -98,6 +108,7 @@ const messages = {
       createdAt: 'Ngày tạo',
       updatedAt: 'Ngày cập nhật',
       actions: 'Thao tác',
+      status: 'Trạng thái',
 
       // Buttons & Actions
       add: 'Thêm',
@@ -128,6 +139,7 @@ const messages = {
       bulkDeleteSuccess: 'Xóa nhiều người dùng thành công!',
       bulkDeleteError: 'Có lỗi xảy ra khi xóa nhiều người dùng!',
       loadError: 'Có lỗi xảy ra khi tải danh sách người dùng!',
+      restoreSuccess: 'Khôi phục người dùng thành công!',
 
       // Validation
       nameRequired: 'Tên là bắt buộc',
@@ -256,6 +268,16 @@ const messages = {
       delete: 'Delete',
       add: 'Add',
       search: 'Search',
+      // Tooltips
+      restore: 'Restore',
+      forceDelete: 'Force Delete',
+      confirmBulkDelete: 'Confirm Bulk Delete',
+      confirmBulkDeleteMessage: 'Are you sure you want to delete the selected items?',
+      confirmRestore: 'Confirm Restore',
+      confirmRestoreMessage: 'Are you sure you want to restore {name}?',
+      confirmForceDelete: 'Confirm Force Delete',
+      forceDeleteMessage: 'Are you sure you want to permanently delete {name}?',
+      forceDeleteWarning: 'This action cannot be undone!',
     },
     // Navigation & Menu
     nav: {
@@ -281,6 +303,7 @@ const messages = {
       createdAt: 'Created At',
       updatedAt: 'Updated At',
       actions: 'Actions',
+      status: 'Status',
 
       // Buttons & Actions
       add: 'Add',
@@ -311,6 +334,7 @@ const messages = {
       bulkDeleteSuccess: 'Users deleted successfully!',
       bulkDeleteError: 'An error occurred while deleting users!',
       loadError: 'An error occurred while loading users!',
+      restoreSuccess: 'User restored successfully!',
 
       // Validation
       nameRequired: 'Name is required',

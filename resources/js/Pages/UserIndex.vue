@@ -50,15 +50,27 @@
                         <Tag v-for="role in slotProps.data.roles" :key="role.id" :value="role.name" severity="info" class="mr-1" />
                     </template>
                 </Column>
+                <Column field="status" :header="t('users.status')" style="min-width: 8rem">
+                    <template #body="slotProps">
+                        <Badge v-if="slotProps.data.is_deleted" value="Đã xóa" severity="danger" />
+                        <Badge v-else value="Hoạt động" severity="success" />
+                    </template>
+                </Column>
                 <Column field="created_at" :header="t('users.createdAt')" sortable style="min-width: 10rem">
                     <template #body="slotProps">
                         {{ formatDate(slotProps.data.created_at) }}
                     </template>
                 </Column>
-                <Column v-if="isSuperAdmin()" :header="t('users.actions')" :exportable="false" style="min-width: 12rem">
+                <Column v-if="isSuperAdmin()" :header="t('users.actions')" :exportable="false" style="min-width: 16rem">
                     <template #body="slotProps">
-                        <Button icon="pi pi-pencil" variant="outlined" rounded class="mr-2" @click="editUser(slotProps.data)" />
-                        <Button icon="pi pi-trash" variant="outlined" rounded severity="danger" @click="confirmDeleteUser(slotProps.data)" />
+                        <div v-if="!slotProps.data.is_deleted" class="flex gap-2">
+                            <Button icon="pi pi-pencil" variant="outlined" rounded @click="editUser(slotProps.data)" />
+                            <Button icon="pi pi-trash" variant="outlined" rounded severity="danger" @click="confirmDeleteUser(slotProps.data)" />
+                        </div>
+                        <div v-else class="flex gap-2">
+                            <Button icon="pi pi-refresh" variant="outlined" rounded severity="success" @click="confirmRestoreUser(slotProps.data)" v-tooltip="t('common.restore')" />
+                            <Button icon="pi pi-times" variant="outlined" rounded severity="danger" @click="confirmForceDeleteUser(slotProps.data)" v-tooltip="t('common.forceDelete')" />
+                        </div>
                     </template>
                 </Column>
             </DataTable>
@@ -165,13 +177,40 @@
                 <Button :label="t('common.yes')" icon="pi pi-check" text @click="deleteSelectedUsers" severity="danger" :loading="deleting" />
             </template>
         </Dialog>
+
+        <!-- Restore User Dialog -->
+        <Dialog v-model:visible="restoreUserDialog" :style="{ width: '450px' }" :header="t('common.confirmRestore')" :modal="true">
+            <div class="flex items-center gap-4">
+                <i class="pi pi-question-circle !text-3xl text-green-500" />
+                <span v-if="user">{{ t('common.confirmRestoreMessage').replace('{name}', user.name) }}</span>
+            </div>
+            <template #footer>
+                <Button :label="t('common.cancel')" icon="pi pi-times" text @click="restoreUserDialog = false" severity="secondary" variant="text" />
+                <Button :label="t('common.restore')" icon="pi pi-check" @click="restoreUser" severity="success" :loading="restoring" />
+            </template>
+        </Dialog>
+
+        <!-- Force Delete User Dialog -->
+        <Dialog v-model:visible="forceDeleteUserDialog" :style="{ width: '450px' }" :header="t('common.confirmForceDelete')" :modal="true">
+            <div class="flex items-center gap-4">
+                <i class="pi pi-exclamation-triangle !text-3xl text-red-500" />
+                <div>
+                    <p v-if="user" class="mb-3">{{ t('common.confirmForceDeleteMessage').replace('{name}', user.name) }}</p>
+                    <p class="text-sm text-gray-600">⚠️ {{ t('common.forceDeleteWarning') }}</p>
+                </div>
+            </div>
+            <template #footer>
+                <Button :label="t('common.cancel')" icon="pi pi-times" text @click="forceDeleteUserDialog = false" severity="secondary" variant="text" />
+                <Button :label="t('common.forceDelete')" icon="pi pi-trash" @click="forceDeleteUser" severity="danger" :loading="forceDeleting" />
+            </template>
+        </Dialog>
 	</div>
 </template>
 
 <script setup>
 import { ref, computed, watch } from 'vue';
 import { FilterMatchMode } from '@primevue/core/api';
-import { Head, useForm, usePage } from '@inertiajs/vue3';
+import { Head, usePage } from '@inertiajs/vue3';
 import { UserService } from '@/services';
 import { useI18n } from '@/composables/useI18n';
 import { useFormValidation } from '@/composables/useFormValidation';
@@ -194,9 +233,6 @@ const { t } = useI18n();
 const { errors, hasError, getError, processing, setProcessing } = useFormValidation();
 const { isSuperAdmin } = usePermission();
 
-// Test useForm cho delete
-const deleteForm = useForm({});
-
 // Reactive data
 const dt = ref();
 const usersList = ref(Array.isArray(props.users) ? [...props.users] : []);
@@ -205,10 +241,14 @@ const selectedUsers = ref([]);
 const userDialog = ref(false);
 const deleteUserDialog = ref(false);
 const deleteUsersDialog = ref(false);
+const restoreUserDialog = ref(false);
+const forceDeleteUserDialog = ref(false);
 const submitted = ref(false);
 const loading = ref(false);
 const saving = ref(false);
 const deleting = ref(false);
+const restoring = ref(false);
+const forceDeleting = ref(false);
 
 // Filters for DataTable
 const filters = ref({
@@ -244,6 +284,8 @@ const resetDialogs = () => {
     userDialog.value = false;
     deleteUserDialog.value = false;
     deleteUsersDialog.value = false;
+    restoreUserDialog.value = false;
+    forceDeleteUserDialog.value = false;
 };
 
 // CRUD Operations
@@ -325,7 +367,7 @@ const confirmDeleteUser = (userData) => {
 };
 
 const deleteUser = () => {
-    deleteForm.delete(`/users/${user.value.id}`, {
+    UserService.destroy(user.value.id, {
         onStart: () => {
             deleting.value = true;
         },
@@ -352,14 +394,9 @@ const confirmDeleteSelected = () => {
 };
 
 const deleteSelectedUsers = () => {
-    deleting.value = true;
-
     const userIds = selectedUsers.value.map(user => user.id);
 
-    // Sử dụng useForm cho consistency
-    const bulkDeleteForm = useForm({ ids: userIds });
-
-    bulkDeleteForm.delete('/users/bulk-delete', {
+    UserService.bulkDelete(userIds, {
         onStart: () => {
             deleting.value = true;
         },
@@ -383,6 +420,63 @@ const deleteSelectedUsers = () => {
 
 const exportCSV = () => {
     dt.value.exportCSV();
+};
+
+// Soft Delete Operations
+const confirmRestoreUser = (userData) => {
+    user.value = userData;
+    restoreUserDialog.value = true;
+};
+
+const restoreUser = () => {
+    UserService.restore(user.value.id, {
+        onStart: () => {
+            restoring.value = true;
+        },
+        onSuccess: () => {
+            restoring.value = false;
+            restoreUserDialog.value = false;
+            user.value = {};
+        },
+        onError: () => {
+            restoring.value = false;
+            restoreUserDialog.value = false;
+            user.value = {};
+        },
+        onFinish: () => {
+            restoring.value = false;
+            restoreUserDialog.value = false;
+            user.value = {};
+        }
+    });
+};
+
+const confirmForceDeleteUser = (userData) => {
+    user.value = userData;
+    forceDeleteUserDialog.value = true;
+};
+
+const forceDeleteUser = () => {
+    UserService.forceDelete(user.value.id, {
+        onStart: () => {
+            forceDeleting.value = true;
+        },
+        onSuccess: () => {
+            forceDeleting.value = false;
+            forceDeleteUserDialog.value = false;
+            user.value = {};
+        },
+        onError: () => {
+            forceDeleting.value = false;
+            forceDeleteUserDialog.value = false;
+            user.value = {};
+        },
+        onFinish: () => {
+            forceDeleting.value = false;
+            forceDeleteUserDialog.value = false;
+            user.value = {};
+        }
+    });
 };
 </script>
 

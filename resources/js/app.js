@@ -10,6 +10,7 @@ import AppLayout from './SakaiVue/layout/AppLayout.vue';
 import ConfirmationService from 'primevue/confirmationservice';
 import ToastService from 'primevue/toastservice';
 import StyleClass from 'primevue/styleclass';
+import Tooltip from 'primevue/tooltip';
 import i18nPlugin from './plugins/i18n';
 
 import Toast from 'primevue/toast';
@@ -42,6 +43,7 @@ createInertiaApp({
       .use(ConfirmationService)
       .use(ToastService)
       .directive('styleclass', StyleClass)
+      .directive('tooltip', Tooltip)
       .component('Toast', Toast)
       .mount(el)
   },

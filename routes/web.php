@@ -33,6 +33,8 @@ Route::group(['middleware' => 'auth'], function () {
     // User Management Routes - Authorization handled by UserPolicy
     // Bulk delete route must be defined before resource routes
     Route::delete('users/bulk-delete', [UserController::class, 'bulkDelete'])->name('users.bulk-delete');
+    Route::patch('users/{user}/restore', [UserController::class, 'restore'])->name('users.restore');
+    Route::delete('users/{user}/force', [UserController::class, 'forceDelete'])->name('users.force-delete');
     Route::resource('users', UserController::class);
 
     // Role Management Routes - Authorization handled by RolePolicy

@@ -122,8 +122,16 @@ class UserManagementTest extends TestCase
             ->delete(route('users.destroy', $user));
 
         $response->assertRedirect();
-        $this->assertDatabaseMissing('users', [
+
+        // Check soft delete
+        $this->assertSoftDeleted('users', [
             'id' => $user->id
+        ]);
+
+        // Verify user still exists in database but with deleted_at
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'email' => $user->email
         ]);
     }
 
